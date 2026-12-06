@@ -155,3 +155,63 @@ input:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* ===== CABEÇALHO COM LOGO OFICIAL ===== */
+
+.topbar {
+  min-height: 76px;
+  height: auto;
+  padding: 12px max(5vw, 20px);
+}
+
+.brand {
+  gap: 15px;
+  min-width: 0;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 46px;
+  max-width: 115px;
+  object-fit: contain;
+}
+
+.brand-title {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.site-link {
+  font-weight: 600;
+  transition: color .2s ease;
+}
+
+.site-link:hover {
+  color: var(--gold);
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    min-height: 66px;
+    padding: 10px 4%;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-logo {
+    height: 37px;
+    max-width: 90px;
+  }
+
+  .brand-title {
+    font-size: 12px;
+  }
+
+  .site-link {
+    font-size: 11px;
+  }
+}
