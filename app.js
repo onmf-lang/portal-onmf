@@ -26,6 +26,27 @@ if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
 function participant(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA DO PARTICIPANTE</p><h1>Participante individual</h1><p class="muted">Área destinada a quem realizou inscrição individual.</p></div></div><div class="card form"><h2 class="section-title">Acessar minha inscrição</h2><label class="field"><span>E-mail utilizado na inscrição</span><input disabled type="email" placeholder="seuemail@exemplo.com"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Sua senha"></label><button class="btn" disabled>Entrar</button><p class="help">Após a integração com o formulário, a conta será vinculada à inscrição existente por um processo de validação. Participantes inscritos por escolas serão gerenciados no painel institucional, sem precisar de conta individual nesta primeira estrutura.</p></div>`}
-function render(){app.innerHTML=view==='inicio'?home():view==='administracao'?admin():view==='instituicao'?school():view==='participante'?participant():login('');}
+function confirmAccess(){
+  return `<div class="page-head"><div>
+    <p class="eyebrow">PORTAL ONMF 2027</p>
+    <h1>Confirmação de e-mail</h1>
+    <p class="muted">Estamos verificando seu link de confirmação.</p>
+  </div></div>
+  <div class="card form">
+    <p id="confirmation-message">Aguarde enquanto validamos seu acesso.</p>
+  </div>`;
+}
+
+function render(){
+  const params = new URLSearchParams(window.location.search);
+  const isConfirmation = window.location.pathname === "/confirmar-acesso";
+  app.innerHTML = isConfirmation
+    ? confirmAccess()
+    : view==='inicio'?home()
+    : view==='administracao'?admin()
+    : view==='instituicao'?school()
+    : view==='participante'?participant()
+    : login('');
+}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){e.preventDefault();go(v.dataset.view);return}const t=e.target.closest('[data-tab]');if(t){adminTab=t.dataset.tab;render();}});
 render();
