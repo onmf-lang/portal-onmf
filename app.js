@@ -33,7 +33,198 @@ if(adminTab==='inscricoes')return `<div class="grid" style="grid-template-column
 if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">Integração com Google Forms e Sheets</h2><p>Fluxo planejado: Google Forms → Google Sheets → sincronização segura com o banco de dados do Portal ONMF.</p><ol class="help"><li>Identificar os formulários individuais e institucionais existentes.</li><li>Verificar as colunas e os campos das planilhas de respostas.</li><li>Configurar uma integração autenticada, sem expor credenciais no navegador.</li><li>Testar importação e prevenção de inscrições duplicadas.</li></ol><div class="notice">Não cole aqui chaves privadas, tokens ou senhas do Google. A integração ainda não está conectada.</div></div>`;
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
-function participant(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA DO PARTICIPANTE</p><h1>Participante individual</h1><p class="muted">Área destinada a quem realizou inscrição individual.</p></div></div><div class="card form"><h2 class="section-title">Acessar minha inscrição</h2><label class="field"><span>E-mail utilizado na inscrição</span><input disabled type="email" placeholder="seuemail@exemplo.com"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Sua senha"></label><button class="btn" disabled>Entrar</button><p class="help">Após a integração com o formulário, a conta será vinculada à inscrição existente por um processo de validação. Participantes inscritos por escolas serão gerenciados no painel institucional, sem precisar de conta individual nesta primeira estrutura.</p></div>`}
+
+function participant() {
+  queueMicrotask(() => {
+    const form = document.getElementById("individual-access-form");
+    const message = document.getElementById("individual-access-message");
+    const button = document.getElementById("individual-access-button");
+
+    if (!form || !message || !button) return;
+
+    let turnstileToken = "";
+    let widgetId = null;
+    let attempts = 0;
+
+    function loadTurnstile() {
+      if (!window.turnstile) {
+        attempts++;
+
+        if (attempts < 50) {
+          setTimeout(loadTurnstile, 200);
+        } else {
+          message.textContent =
+            "Não foi possível carregar a verificação de segurança. Atualize a página e tente novamente.";
+        }
+
+        return;
+      }
+
+      widgetId = window.turnstile.render(
+        "#individual-turnstile",
+        {
+          sitekey: "0x4AAAAAAGi6a4F4QB9KdHch",
+          callback: (token) => {
+            turnstileToken = token;
+          },
+          "expired-callback": () => {
+            turnstileToken = "";
+          },
+          "error-callback": () => {
+            turnstileToken = "";
+            message.textContent =
+              "Falha na verificação de segurança. Tente novamente.";
+          }
+        }
+      );
+    }
+
+    loadTurnstile();
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const fullName = document
+        .getElementById("individual-full-name")
+        .value.trim();
+
+      const email = document
+        .getElementById("individual-email")
+        .value.trim()
+        .toLowerCase();
+
+      if (!fullName || !email) {
+        message.textContent = "Informe seu nome completo e e-mail.";
+        return;
+      }
+
+      if (!turnstileToken) {
+        message.textContent =
+          "Conclua a verificação de segurança antes de continuar.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Processando sua solicitação...";
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/functions/v1/request-individual-access",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_PUBLISHABLE_KEY
+            },
+            body: JSON.stringify({
+              full_name: fullName,
+              email: email,
+              turnstile_token: turnstileToken
+            })
+          }
+        );
+
+        let result;
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("Resposta inválida do servidor.");
+        }
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(
+            result.error || "Não foi possível processar a solicitação."
+          );
+        }
+
+        message.textContent = result.message;
+
+        form.reset();
+      } catch (error) {
+        console.error("Erro ao solicitar acesso:", error);
+
+        message.textContent =
+          error.message ||
+          "Não foi possível enviar a solicitação. Tente novamente.";
+      } finally {
+        turnstileToken = "";
+
+        if (widgetId !== null && window.turnstile) {
+          window.turnstile.reset(widgetId);
+        }
+
+        button.disabled = false;
+      }
+    });
+  });
+
+  return `<div class="page-head">
+    <div>
+      <a href="#" class="back" data-view="inicio">← Início</a>
+      <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
+      <h1>Participante individual</h1>
+      <p class="muted">Acesse sua inscrição individual na ONMF 2027.</p>
+    </div>
+  </div>
+
+  <div class="card form">
+    <h2 class="section-title">Solicitar meu acesso</h2>
+
+    <p class="help">
+      Informe os mesmos dados utilizados na inscrição individual.
+      Se os dados corresponderem a uma inscrição elegível,
+      enviaremos um link de confirmação para seu e-mail.
+    </p>
+
+    <form id="individual-access-form">
+      <label class="field">
+        <span>Nome completo</span>
+        <input
+          id="individual-full-name"
+          type="text"
+          maxlength="150"
+          autocomplete="name"
+          placeholder="Seu nome completo"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>E-mail utilizado na inscrição</span>
+        <input
+          id="individual-email"
+          type="email"
+          maxlength="254"
+          autocomplete="email"
+          placeholder="seuemail@exemplo.com"
+          required
+        >
+      </label>
+
+      <div id="individual-turnstile"></div>
+
+      <button
+        class="btn"
+        id="individual-access-button"
+        type="submit"
+      >
+        Solicitar link de acesso
+      </button>
+
+      <p
+        class="help"
+        id="individual-access-message"
+        aria-live="polite"
+      ></p>
+    </form>
+
+    <p class="help">
+      Participantes inscritos por instituições de ensino
+      terão seu acesso organizado pelo painel institucional.
+    </p>
+  </div>`;
+}
 
 
 function confirmAccess(){
