@@ -180,9 +180,7 @@ function confirmAccess(){
   </div>`;
 }
 
-    message.textContent = "Validando seu link de confirmação...";
-
-
+   
 function render(){
   const params = new URLSearchParams(window.location.search);
   const isConfirmation = window.location.pathname === "/confirmar-acesso";
