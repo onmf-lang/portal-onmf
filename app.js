@@ -182,63 +182,6 @@ function confirmAccess(){
 
     message.textContent = "Validando seu link de confirmação...";
 
-    try {
-      const response = await fetch(
-        `${SUPABASE_URL}/functions/v1/confirm-individual-access`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY
-          },
-          body: JSON.stringify({ token })
-        }
-      );
-
-      let result;
-
-      try {
-        result = await response.json();
-      } catch {
-        throw new Error("Resposta inválida do servidor.");
-      }
-
-      if (!response.ok || result.success !== true) {
-        throw new Error(
-          result.error ||
-          "Não foi possível confirmar seu e-mail."
-        );
-      }
-
-      // Remove o token da barra de endereço.
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search
-      );
-
-      message.textContent =
-        "E-mail confirmado com sucesso! Sua solicitação foi validada. A etapa de criação da conta ainda será concluída.";
-
-    } catch (error) {
-      console.error("Erro na confirmação:", error);
-
-      message.textContent =
-        error.message ||
-        "Não foi possível confirmar seu e-mail. Tente novamente.";
-    }
-  });
-
-  return `<div class="page-head"><div>
-    <p class="eyebrow">PORTAL ONMF 2027</p>
-    <h1>Confirmação de e-mail</h1>
-    <p class="muted">Estamos verificando seu link de confirmação.</p>
-  </div></div>
-  <div class="card form">
-    <p id="confirmation-message">Aguarde enquanto validamos seu acesso.</p>
-  </div>`;
-}
-
 
 function render(){
   const params = new URLSearchParams(window.location.search);
