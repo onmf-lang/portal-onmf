@@ -34,7 +34,201 @@ if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
 function participant(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA DO PARTICIPANTE</p><h1>Participante individual</h1><p class="muted">Área destinada a quem realizou inscrição individual.</p></div></div><div class="card form"><h2 class="section-title">Acessar minha inscrição</h2><label class="field"><span>E-mail utilizado na inscrição</span><input disabled type="email" placeholder="seuemail@exemplo.com"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Sua senha"></label><button class="btn" disabled>Entrar</button><p class="help">Após a integração com o formulário, a conta será vinculada à inscrição existente por um processo de validação. Participantes inscritos por escolas serão gerenciados no painel institucional, sem precisar de conta individual nesta primeira estrutura.</p></div>`}
+
+
 function confirmAccess(){
+  const token = new URLSearchParams(
+    window.location.hash.substring(1)
+  ).get("token");
+
+  queueMicrotask(() => {
+    const form = document.getElementById("confirmation-form");
+    const message = document.getElementById("confirmation-message");
+
+    if (!form || !message) return;
+
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+      message.textContent =
+        "Link inválido ou expirado. Solicite um novo link de acesso.";
+      form.hidden = true;
+      return;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const password = document.getElementById("new-password").value;
+      const confirmation =
+        document.getElementById("confirm-password").value;
+
+      if (password !== confirmation) {
+        message.textContent = "As senhas não são iguais.";
+        return;
+      }
+
+      if (
+        password.length < 12 ||
+        new TextEncoder().encode(password).length > 72
+      ) {
+        message.textContent =
+          "A senha deve ter pelo menos 12 caracteres e no máximo 72 bytes.";
+        return;
+      }
+
+      const button = form.querySelector("button");
+      button.disabled = true;
+      message.textContent = "Criando sua conta e vinculando sua inscrição...";
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/functions/v1/confirm-individual-access",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_PUBLISHABLE_KEY
+            },
+            body: JSON.stringify({
+              token: token,
+              password: password
+            })
+          }
+        );
+
+        let result;
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("Resposta inválida do servidor.");
+        }
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(
+            result.error || "Não foi possível criar sua conta."
+          );
+        }
+
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+
+        form.hidden = true;
+
+        message.textContent =
+          "Conta criada e inscrição vinculada com sucesso! Agora você poderá acessar a área do participante utilizando seu e-mail e a senha criada.";
+
+      } catch (error) {
+        console.error("Erro na criação da conta:", error);
+
+        message.textContent =
+          error.message ||
+          "Não foi possível concluir seu acesso. Tente novamente.";
+
+        button.disabled = false;
+      }
+    });
+  });
+
+  return `<div class="page-head"><div>
+    <p class="eyebrow">PORTAL ONMF 2027</p>
+    <h1>Concluir meu acesso</h1>
+    <p class="muted">Crie uma senha para acessar sua inscrição individual.</p>
+  </div></div>
+
+  <div class="card form">
+    <p id="confirmation-message">
+      Defina sua senha para concluir a criação da conta.
+    </p>
+
+    <form id="confirmation-form">
+      <label class="field">
+        <span>Nova senha</span>
+        <input
+          id="new-password"
+          type="password"
+          minlength="12"
+          autocomplete="new-password"
+          placeholder="Crie uma senha segura"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Confirme sua senha</span>
+        <input
+          id="confirm-password"
+          type="password"
+          minlength="12"
+          autocomplete="new-password"
+          placeholder="Digite a senha novamente"
+          required
+        >
+      </label>
+
+      <p class="help">
+        Utilize pelo menos 12 caracteres. Guarde sua senha
+        para acessar o portal posteriormente.
+      </p>
+
+      <button class="btn" type="submit">
+        Criar minha conta
+      </button>
+    </form>
+  </div>`;
+}
+
+    message.textContent = "Validando seu link de confirmação...";
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/confirm-individual-access`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ token })
+        }
+      );
+
+      let result;
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Resposta inválida do servidor.");
+      }
+
+      if (!response.ok || result.success !== true) {
+        throw new Error(
+          result.error ||
+          "Não foi possível confirmar seu e-mail."
+        );
+      }
+
+      // Remove o token da barra de endereço.
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+
+      message.textContent =
+        "E-mail confirmado com sucesso! Sua solicitação foi validada. A etapa de criação da conta ainda será concluída.";
+
+    } catch (error) {
+      console.error("Erro na confirmação:", error);
+
+      message.textContent =
+        error.message ||
+        "Não foi possível confirmar seu e-mail. Tente novamente.";
+    }
+  });
+
   return `<div class="page-head"><div>
     <p class="eyebrow">PORTAL ONMF 2027</p>
     <h1>Confirmação de e-mail</h1>
@@ -44,6 +238,7 @@ function confirmAccess(){
     <p id="confirmation-message">Aguarde enquanto validamos seu acesso.</p>
   </div>`;
 }
+
 
 function render(){
   const params = new URLSearchParams(window.location.search);
