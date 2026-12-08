@@ -1676,3 +1676,6 @@ document.addEventListener("submit", async event => {
 });
 
 render();,e=>{const p=e.target.closest('[data-participant-tab]');if(p && view==='participante' && participantSession){participantTab=p.dataset.participantTab;render();return}const v=e.target.closest('[data-view]');if(v){e.preventDefault();go(v.dataset.view);return}const t=e.target.closest('[data-tab]');if(t){adminTab=t.dataset.tab;render();}});
+});
+
+render();
