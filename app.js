@@ -2009,6 +2009,64 @@ document.addEventListener("click", async event => {
 });
 
 document.addEventListener("submit", async event => {
+
+  // Cadastro e edição de instituições
+  if (event.target.id === "admin-institution-form") {
+    event.preventDefault();
+
+    if (adminProfile?.account_type !== "admin_general") {
+      return;
+    }
+
+    const form = event.target;
+    const button = form.querySelector("button[type='submit']");
+    const message = document.getElementById(
+      "admin-institution-message"
+    );
+
+    const formData = new FormData(form);
+
+    const institutionData = {
+      legal_name: formData.get("legal_name").trim(),
+      display_name: formData.get("display_name").trim() || null,
+      cnpj: formData.get("cnpj").trim() || null,
+      contact_email: formData.get("contact_email").trim() || null,
+      status: formData.get("status")
+    };
+
+    button.disabled = true;
+    message.textContent = "Salvando instituição...";
+
+    let result;
+
+    if (adminEditingInstitutionId) {
+      result = await supabaseClient
+        .from("institutions")
+        .update(institutionData)
+        .eq("id", adminEditingInstitutionId);
+    } else {
+      result = await supabaseClient
+        .from("institutions")
+        .insert(institutionData);
+    }
+
+    if (result.error) {
+      message.textContent =
+        result.error.message ||
+        "Não foi possível salvar a instituição.";
+
+      button.disabled = false;
+      return;
+    }
+
+    adminEditingInstitutionId = null;
+    adminInstitutionFormOpen = false;
+    adminInstitutionsMessage = "Instituição salva com sucesso.";
+
+    await loadAdminInstitutions(true);
+    return;
+  }
+
   if (event.target.id !== "admin-aux-permissions-form") return;
 
   event.preventDefault();
