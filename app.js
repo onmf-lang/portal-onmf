@@ -2,6 +2,31 @@ const app=document.getElementById('app');
 const demoSchools=[{name:'Escola Exemplo',city:'Juazeiro–BA',cnpj:'00.000.000/0001-00',students:32,status:'Ativa'},{name:'Colégio Modelo',city:'Petrolina–PE',cnpj:'11.111.111/0001-11',students:18,status:'Pendente'}];
 const demoStudents=[{name:'Ana Exemplo',level:'N1',school:'Escola Exemplo',type:'Institucional'},{name:'Bruno Modelo',level:'N2',school:'—',type:'Individual'},{name:'Carla Exemplo',level:'N3',school:'Colégio Modelo',type:'Institucional'}];
 let view='inicio',adminTab='visao',schoolTab='visao';
+// Controle de autenticação administrativa
+let adminSession = null;
+let adminProfile = null;
+let adminPermissions = [];
+let adminAuthChecked = false;
+let adminAuthLoading = false;
+let adminAuthMessage = "";
+let adminUsers = [];
+let adminUsersLoading = false;
+let adminUsersLoaded = false;
+let adminTeamMessage = "";
+let adminAuditRows = [];
+let adminEditingUserId = null;
+let adminEditingPermissions = [];
+
+const ADMIN_PERMISSION_OPTIONS = [
+  ["manage_users", "Gerenciar usuários"],
+  ["manage_institutions", "Gerenciar instituições"],
+  ["manage_students", "Gerenciar estudantes"],
+  ["manage_individuals", "Gerenciar participantes individuais"],
+  ["manage_registrations", "Gerenciar inscrições"],
+  ["manage_admins", "Gerenciar administradores"],
+  ["view_reports", "Consultar relatórios e auditoria"],
+  ["manage_settings", "Gerenciar configurações"]
+];
 let participantSession = null;
 let participantRegistration = null;
 let participantAuthChecked = false;
@@ -28,13 +53,653 @@ function home(){return `<section class="hero"><p class="eyebrow">OLIMPÍADA NACI
 </footer>
 </section>`}
 function login(kind){let title=kind==='admin'?'Administração':kind==='school'?'Instituição de ensino':'Participante';let desc=kind==='admin'?'Acesso reservado à equipe organizadora.':kind==='school'?'Acesso do professor responsável ou representante autorizado.':'Acesso individual do estudante inscrito diretamente.';return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">PORTAL ONMF</p><h1>${title}</h1><p class="muted">${desc}</p></div></div><div class="card form"><h2 class="section-title">Entrar</h2><label class="field"><span>E-mail</span><input type="email" placeholder="seuemail@exemplo.com" disabled></label><label class="field"><span>Senha</span><input type="password" placeholder="Sua senha" disabled></label><button class="btn" disabled>Entrar</button><p class="help">A autenticação será ativada após a configuração do banco de dados e do serviço de contas. Nenhuma senha deve ser enviada pelo chat.</p><div class="notice">Esta tela é apenas uma prévia visual. O acesso real ainda não está ativo.</div></div>`}
-function admin(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA RESTRITA · DEMONSTRAÇÃO</p><h1>Painel administrativo</h1><p class="muted">Estrutura prevista para o administrador geral e administradores auxiliares.</p></div><span class="pill gold">Prévia sem login</span></div>
-<div class="notice"><b>Importante:</b> os dados abaixo são fictícios. O painel ainda não está conectado a banco de dados nem permite alterações reais.</div>
-<div class="stats"><div class="card stat"><span>Participantes (exemplo)</span><strong>600+</strong></div><div class="card stat"><span>Instituições (exemplo)</span><strong>—</strong></div><div class="card stat"><span>Inscrições individuais</span><strong>—</strong></div><div class="card stat"><span>Inscrições institucionais</span><strong>—</strong></div></div>
-<nav class="menu">${[['visao','Visão geral'],['escolas','Instituições'],['alunos','Participantes'],['equipe','Administradores'],['inscricoes','Controle de inscrições'],['integracoes','Integrações']].map(([k,t])=>`<button class="${adminTab===k?'active':''}" data-tab="${k}">${t}</button>`).join('')}</nav>${adminContent()}`}
+async function loadAdminIdentity(session) {
+  if (!session?.user?.id) {
+    throw new Error("Sessão administrativa inválida.");
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id, display_name, account_type, is_active")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    throw new Error("Não foi possível verificar seu perfil administrativo.");
+  }
+
+  if (
+    !profile ||
+    profile.is_active !== true ||
+    !["admin_general", "admin_auxiliar"].includes(profile.account_type)
+  ) {
+    throw new Error(
+      "Esta conta não possui autorização para acessar a administração."
+    );
+  }
+
+  let permissions = [];
+
+  if (profile.account_type === "admin_auxiliar") {
+    const { data, error } = await supabaseClient
+      .from("admin_permissions")
+      .select("permission_key")
+      .eq("user_id", session.user.id);
+
+    if (error) {
+      throw new Error(
+        "Não foi possível consultar as permissões desta conta."
+      );
+    }
+
+    permissions = (data || []).map(item => item.permission_key);
+  }
+
+  adminSession = session;
+  adminProfile = profile;
+  adminPermissions = permissions;
+}
+
+
+async function initializeAdminSession() {
+  if (adminAuthLoading || adminAuthChecked) return;
+
+  adminAuthLoading = true;
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      await loadAdminIdentity(data.session);
+    } else {
+      adminSession = null;
+      adminProfile = null;
+      adminPermissions = [];
+    }
+
+    adminAuthMessage = "";
+
+  } catch (error) {
+    adminSession = null;
+    adminProfile = null;
+    adminPermissions = [];
+
+    adminAuthMessage =
+      error.message || "Não foi possível verificar o acesso.";
+
+  } finally {
+    adminAuthChecked = true;
+    adminAuthLoading = false;
+
+    if (view === "administracao") {
+      render();
+    }
+  }
+}
+
+
+function adminLoginScreen() {
+  queueMicrotask(() => {
+    const form = document.getElementById("admin-login-form");
+    const message = document.getElementById("admin-login-message");
+
+    if (!form || form.dataset.bound === "true") return;
+
+    form.dataset.bound = "true";
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const email = document
+        .getElementById("admin-login-email")
+        .value.trim()
+        .toLowerCase();
+
+      const password = document
+        .getElementById("admin-login-password")
+        .value;
+
+      const button = form.querySelector("button[type='submit']");
+
+      button.disabled = true;
+      message.textContent = "Verificando acesso...";
+
+      let authenticated = false;
+
+      try {
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        authenticated = true;
+
+        await loadAdminIdentity(data.session);
+
+        adminAuthMessage = "";
+        adminAuthChecked = true;
+        adminTab = "visao";
+
+        render();
+
+      } catch (error) {
+        if (authenticated) {
+          await supabaseClient.auth.signOut();
+        }
+
+        adminSession = null;
+        adminProfile = null;
+        adminPermissions = [];
+
+        message.textContent =
+          error.message || "Não foi possível entrar.";
+
+        button.disabled = false;
+      }
+    });
+  });
+
+  return `
+    <div class="page-head">
+      <div>
+        <a href="#" class="back" data-view="inicio">← Início</a>
+        <p class="eyebrow">ÁREA RESTRITA</p>
+        <h1>Administração</h1>
+        <p class="muted">
+          Acesso exclusivo à equipe autorizada da ONMF.
+        </p>
+      </div>
+    </div>
+
+    <div class="card form">
+      <h2 class="section-title">Entrar na administração</h2>
+
+      <form id="admin-login-form">
+
+        <label class="field">
+          <span>E-mail</span>
+          <input
+            id="admin-login-email"
+            type="email"
+            autocomplete="username"
+            placeholder="E-mail cadastrado"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>Senha</span>
+          <input
+            id="admin-login-password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Sua senha"
+            required
+          >
+        </label>
+
+        <button class="btn" type="submit">
+          Entrar
+        </button>
+
+        <p
+          class="help"
+          id="admin-login-message"
+          aria-live="polite"
+        >${escapeHtml(adminAuthMessage)}</p>
+
+      </form>
+
+      <p class="help">
+        Somente contas administrativas ativas podem acessar esta área.
+        Se você não recebeu acesso da organização, não conseguirá entrar.
+      </p>
+    </div>
+  `;
+}
+function admin() {
+
+  if (!adminAuthChecked && !adminAuthLoading) {
+    queueMicrotask(initializeAdminSession);
+  }
+
+  if (adminAuthLoading || !adminAuthChecked) {
+    return `
+      <div class="page-head">
+        <div>
+          <a href="#" class="back" data-view="inicio">← Início</a>
+          <p class="eyebrow">ÁREA RESTRITA</p>
+          <h1>Verificando acesso...</h1>
+        </div>
+      </div>
+
+      <div class="card form">
+        <p class="help">
+          Aguarde enquanto verificamos sua conta.
+        </p>
+      </div>
+    `;
+  }
+
+  if (!adminSession || !adminProfile) {
+    return adminLoginScreen();
+  }
+
+  // Área dos administradores auxiliares
+  if (adminProfile.account_type === "admin_auxiliar") {
+
+    return `
+      <div class="page-head">
+        <div>
+          <a href="#" class="back" data-view="inicio">← Início</a>
+
+          <p class="eyebrow">ÁREA RESTRITA</p>
+
+          <h1>Área administrativa</h1>
+
+          <p class="muted">
+            Olá,
+            ${escapeHtml(
+              adminProfile.display_name || adminSession.user.email
+            )}.
+          </p>
+        </div>
+
+        <button
+          class="btn light"
+          id="admin-logout"
+          type="button"
+        >
+          Sair
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Acesso autorizado</h2>
+
+        <p>
+          Seu acesso administrativo está ativo.
+          Os módulos serão exibidos conforme as permissões
+          atribuídas pela Administração Geral.
+        </p>
+
+        <p class="help">
+          Permissões vinculadas:
+          ${
+            adminPermissions.length
+              ? adminPermissions.map(escapeHtml).join(", ")
+              : "Nenhuma permissão específica cadastrada."
+          }
+        </p>
+      </div>
+    `;
+  }
+
+ // Painel do administrador geral
+if (
+  adminTab === "equipe" &&
+  !adminUsersLoaded &&
+  !adminUsersLoading
+) {
+  queueMicrotask(() => loadAdminTeam());
+}
+
+return ` `
+    <div class="page-head">
+      <div>
+        <a href="#" class="back" data-view="inicio">← Início</a>
+
+        <p class="eyebrow">
+          ÁREA RESTRITA · ADMINISTRADOR GERAL
+        </p>
+
+        <h1>Painel administrativo</h1>
+
+        <p class="muted">
+          Bem-vindo,
+          ${escapeHtml(
+            adminProfile.display_name || adminSession.user.email
+          )}.
+        </p>
+      </div>
+
+      <button
+        class="btn light"
+        id="admin-logout"
+        type="button"
+      >
+        Sair da conta
+      </button>
+    </div>
+
+    <div class="notice">
+      <b>Acesso autenticado.</b>
+      Os dados e módulos de gestão ainda serão conectados
+      gradualmente ao banco de dados.
+    </div>
+
+    <div class="stats">
+      <div class="card stat">
+        <span>Participantes</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="card stat">
+        <span>Instituições</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="card stat">
+        <span>Inscrições individuais</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="card stat">
+        <span>Inscrições institucionais</span>
+        <strong>—</strong>
+      </div>
+    </div>
+
+    <nav class="menu">
+      ${
+        [
+          ["visao", "Visão geral"],
+          ["escolas", "Instituições"],
+          ["alunos", "Participantes"],
+          ["equipe", "Administradores"],
+          ["inscricoes", "Controle de inscrições"],
+          ["integracoes", "Integrações"]
+        ]
+        .map(([key, title]) => `
+          <button
+            class="${adminTab === key ? "active" : ""}"
+            data-tab="${key}"
+          >
+            ${title}
+          </button>
+        `)
+        .join("")
+      }
+    </nav>
+
+    ${adminContent()}
+  `;
+}
+
+async function loadAdminTeam(force = false) {
+  if (adminUsersLoading) return;
+  if (adminUsersLoaded && !force) return;
+
+  adminUsersLoading = true;
+  adminTeamMessage = "";
+  render();
+
+  try {
+    const { data, error } = await supabaseClient.rpc("admin_list_users");
+
+    if (error) throw error;
+
+    adminUsers = data || [];
+    adminUsersLoaded = true;
+
+    const { data: audit, error: auditError } = await supabaseClient
+      .from("admin_audit_log")
+      .select("id, action, target_type, target_id, details, created_at")
+      .order("created_at", { ascending: false })
+      .limit(15);
+
+    if (auditError) {
+      adminAuditRows = [];
+    } else {
+      adminAuditRows = audit || [];
+    }
+
+  } catch (error) {
+    adminTeamMessage =
+      error.message || "Não foi possível carregar a equipe administrativa.";
+  } finally {
+    adminUsersLoading = false;
+
+    if (view === "administracao" && adminTab === "equipe") {
+      render();
+    }
+  }
+}
+
+
+function adminTeamContent() {
+  if (adminUsersLoading) {
+    return `
+      <div class="card">
+        <p>Carregando usuários e administradores...</p>
+      </div>`;
+  }
+
+  const auxiliaries = adminUsers.filter(
+    user => user.account_type === "admin_auxiliar"
+  );
+
+  const candidates = adminUsers.filter(
+    user => user.account_type === "individual" && user.is_active
+  );
+
+  const editingUser = adminUsers.find(
+    user => user.user_id === adminEditingUserId
+  );
+
+  const userName = user =>
+    escapeHtml(user.display_name || "Usuário sem nome cadastrado");
+
+  const userId = user =>
+    escapeHtml(String(user.user_id || "").slice(0, 8));
+
+  const permissionsForm = editingUser ? `
+    <div class="card" style="margin-top:18px">
+      <h2 class="section-title">
+        ${editingUser.account_type === "admin_auxiliar"
+          ? "Editar permissões"
+          : "Adicionar administrador auxiliar"}
+      </h2>
+
+      <p>
+        <b>${userName(editingUser)}</b>
+      </p>
+
+      <p class="help">
+        Selecione somente as atividades que esta pessoa poderá executar.
+      </p>
+
+      <form id="admin-aux-permissions-form">
+        <div style="display:grid;gap:12px;margin:18px 0">
+          ${ADMIN_PERMISSION_OPTIONS.map(([key, label]) => `
+            <label style="display:flex;gap:10px;align-items:center">
+              <input
+                type="checkbox"
+                name="permissions"
+                value="${key}"
+                ${adminEditingPermissions.includes(key) ? "checked" : ""}
+              >
+              <span>${label}</span>
+            </label>
+          `).join("")}
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="submit">
+            Salvar permissões
+          </button>
+
+          <button
+            class="btn light"
+            type="button"
+            data-admin-action="cancel-edit"
+          >
+            Cancelar
+          </button>
+        </div>
+
+        <p class="help" id="admin-team-form-message" aria-live="polite"></p>
+      </form>
+    </div>
+  ` : "";
+
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 class="section-title">Administradores auxiliares</h2>
+          <p class="help">
+            Gerencie os acessos e as permissões da equipe.
+          </p>
+        </div>
+
+        <button
+          class="btn light"
+          type="button"
+          data-admin-action="refresh"
+        >
+          Atualizar lista
+        </button>
+      </div>
+
+      ${adminTeamMessage
+        ? `<div class="notice">${escapeHtml(adminTeamMessage)}</div>`
+        : ""}
+
+      <h3 style="margin-top:24px">Equipe com acesso administrativo</h3>
+
+      ${auxiliaries.length ? `
+        <div style="display:grid;gap:12px">
+          ${auxiliaries.map(user => `
+            <div class="card" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div style="min-width:0">
+                  <strong>${userName(user)}</strong>
+                  <p class="help">Identificação: ${userId(user)}</p>
+                  <span class="pill ${user.is_active ? "" : "gold"}">
+                    ${user.is_active ? "Acesso ativo" : "Acesso suspenso"}
+                  </span>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <button
+                    class="btn small light"
+                    type="button"
+                    data-admin-action="edit"
+                    data-user-id="${escapeHtml(user.user_id)}"
+                    ${!user.is_active ? "disabled" : ""}
+                  >
+                    Permissões
+                  </button>
+
+                  <button
+                    class="btn small light"
+                    type="button"
+                    data-admin-action="toggle"
+                    data-user-id="${escapeHtml(user.user_id)}"
+                    data-active="${user.is_active}"
+                  >
+                    ${user.is_active ? "Suspender" : "Reativar"}
+                  </button>
+
+                  <button
+                    class="btn small light"
+                    type="button"
+                    data-admin-action="remove"
+                    data-user-id="${escapeHtml(user.user_id)}"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <div class="empty">
+          Nenhum administrador auxiliar cadastrado.
+        </div>
+      `}
+
+      <h3 style="margin-top:28px">Contas disponíveis para a equipe</h3>
+
+      <p class="help">
+        Somente contas individuais ativas podem ser promovidas
+        pelas funções atualmente configuradas no banco de dados.
+      </p>
+
+      ${candidates.length ? `
+        <div style="display:grid;gap:10px">
+          ${candidates.map(user => `
+            <div class="card" style="padding:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <div>
+                  <strong>${userName(user)}</strong>
+                  <p class="help">Identificação: ${userId(user)}</p>
+                  <span class="pill">Conta individual</span>
+                </div>
+
+                <button
+                  class="btn small"
+                  type="button"
+                  data-admin-action="edit"
+                  data-user-id="${escapeHtml(user.user_id)}"
+                >
+                  Adicionar à equipe
+                </button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <p class="help">
+          Não há outras contas individuais ativas disponíveis.
+        </p>
+      `}
+    </div>
+
+    ${permissionsForm}
+
+    <div class="card" style="margin-top:18px">
+      <h2 class="section-title">Histórico de atividades</h2>
+      <p class="help">
+        Últimas alterações administrativas registradas no sistema.
+      </p>
+
+      ${adminAuditRows.length ? `
+        <div style="display:grid;gap:12px">
+          ${adminAuditRows.map(item => `
+            <div style="border-bottom:1px solid #e5eaf1;padding-bottom:10px">
+              <strong>${escapeHtml(item.action)}</strong>
+              <p class="help">
+                Alvo: ${escapeHtml(item.target_type || "—")}
+                · ${escapeHtml(String(item.target_id || "").slice(0, 8))}
+              </p>
+              <span class="help">
+                ${item.created_at
+                  ? new Date(item.created_at).toLocaleString("pt-BR")
+                  : "Data não informada"}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      ` : `
+        <p class="help">
+          Nenhuma atividade disponível para consulta.
+        </p>
+      `}
+    </div>
+  `;
+}
+
 function adminContent(){if(adminTab==='escolas')return `<div class="card"><div class="row" style="justify-content:space-between"><h2 class="section-title">Instituições cadastradas</h2><button class="btn small" disabled>+ Cadastrar escola</button></div><div class="table-wrap"><table class="table"><tr><th>Instituição</th><th>Localidade</th><th>CNPJ (fictício)</th><th>Estudantes</th><th>Status</th></tr>${demoSchools.map(s=>`<tr><td>${s.name}</td><td>${s.city}</td><td>${s.cnpj}</td><td>${s.students}</td><td><span class="pill ${s.status==='Ativa'?'':'gold'}">${s.status}</span></td></tr>`).join('')}</table></div><p class="help">No sistema conectado, você poderá cadastrar escolas manualmente e criar o primeiro usuário responsável por cada instituição.</p></div>`;
 if(adminTab==='alunos')return `<div class="card"><h2 class="section-title">Participantes de demonstração</h2><div class="table-wrap"><table class="table"><tr><th>Nome fictício</th><th>Nível</th><th>Vínculo</th><th>Modalidade</th></tr>${demoStudents.map(s=>`<tr><td>${s.name}</td><td>${s.level}</td><td>${s.school}</td><td>${s.type}</td></tr>`).join('')}</table></div><p class="help">Os participantes institucionais serão gerenciados pela própria escola. Os individuais serão recebidos por integração com o formulário.</p></div>`;
-if(adminTab==='equipe')return `<div class="split"><div class="card"><h2 class="section-title">Equipe administrativa</h2><div class="empty">Nenhum administrador auxiliar cadastrado nesta demonstração.</div></div><div class="card"><h2 class="section-title">Níveis de permissão</h2><p><b>Administrador geral</b><br><span class="muted">Acesso total, inclusive gestão da equipe.</span></p><p><b>Administrador auxiliar</b><br><span class="muted">Permissões definidas pelo administrador geral.</span></p><button class="btn" disabled>+ Convidar administrador</button></div></div>`;
+if(adminTab==='equipe') return adminTeamContent(); `<div class="split"><div class="card"><h2 class="section-title">Equipe administrativa</h2><div class="empty">Nenhum administrador auxiliar cadastrado nesta demonstração.</div></div><div class="card"><h2 class="section-title">Níveis de permissão</h2><p><b>Administrador geral</b><br><span class="muted">Acesso total, inclusive gestão da equipe.</span></p><p><b>Administrador auxiliar</b><br><span class="muted">Permissões definidas pelo administrador geral.</span></p><button class="btn" disabled>+ Convidar administrador</button></div></div>`;
 if(adminTab==='inscricoes')return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Inscrições individuais</h2><span class="pill gold">Controle administrativo</span><p class="help">Abrir ou encerrar o recebimento, consultar registros sincronizados e acompanhar lotes.</p><button class="btn light" disabled>Configurar inscrições</button></div><div class="card"><h2 class="section-title">Inscrições institucionais</h2><span class="pill gold">Controle administrativo</span><p class="help">Gerenciar solicitações, aprovar escolas e controlar o prazo institucional.</p><button class="btn light" disabled>Configurar instituições</button></div></div>`;
 if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">Integração com Google Forms e Sheets</h2><p>Fluxo planejado: Google Forms → Google Sheets → sincronização segura com o banco de dados do Portal ONMF.</p><ol class="help"><li>Identificar os formulários individuais e institucionais existentes.</li><li>Verificar as colunas e os campos das planilhas de respostas.</li><li>Configurar uma integração autenticada, sem expor credenciais no navegador.</li><li>Testar importação e prevenção de inscrições duplicadas.</li></ol><div class="notice">Não cole aqui chaves privadas, tokens ou senhas do Google. A integração ainda não está conectada.</div></div>`;
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
@@ -786,5 +1451,228 @@ function render(){
     : view==='participante'?participant()
     : login('');
 }
-document.addEventListener('click',e=>{const p=e.target.closest('[data-participant-tab]');if(p && view==='participante' && participantSession){participantTab=p.dataset.participantTab;render();return}const v=e.target.closest('[data-view]');if(v){e.preventDefault();go(v.dataset.view);return}const t=e.target.closest('[data-tab]');if(t){adminTab=t.dataset.tab;render();}});
-render();
+document.addEventListener("click", async event => {
+  
+  // Ações da gestão de administradores auxiliares
+  const teamAction = event.target.closest("[data-admin-action]");
+
+  if (
+    teamAction &&
+    view === "administracao" &&
+    adminProfile?.account_type === "admin_general"
+  ) {
+    const action = teamAction.dataset.adminAction;
+    const userId = teamAction.dataset.userId;
+
+    if (action === "refresh") {
+      await loadAdminTeam(true);
+      return;
+    }
+
+    if (action === "cancel-edit") {
+      adminEditingUserId = null;
+      adminEditingPermissions = [];
+      render();
+      return;
+    }
+
+    const targetUser = adminUsers.find(
+      user => user.user_id === userId
+    );
+
+    if (!targetUser) return;
+
+    if (action === "edit") {
+      teamAction.disabled = true;
+
+      const { data, error } = await supabaseClient
+        .from("admin_permissions")
+        .select("permission_key")
+        .eq("user_id", userId);
+
+      if (error) {
+        alert("Não foi possível consultar as permissões.");
+        teamAction.disabled = false;
+        return;
+      }
+
+      adminEditingUserId = userId;
+      adminEditingPermissions = (data || []).map(
+        item => item.permission_key
+      );
+
+      render();
+      return;
+    }
+
+    if (action === "toggle") {
+      const activate = teamAction.dataset.active !== "true";
+
+      const confirmation = activate
+        ? "Deseja reativar o acesso deste administrador?"
+        : "Deseja suspender o acesso deste administrador?";
+
+      if (!confirm(confirmation)) return;
+
+      teamAction.disabled = true;
+
+      const { error } = await supabaseClient.rpc(
+        "set_auxiliary_admin_active",
+        {
+          p_user_id: userId,
+          p_is_active: activate
+        }
+      );
+
+      if (error) {
+        alert(error.message || "Não foi possível alterar o acesso.");
+        teamAction.disabled = false;
+        return;
+      }
+
+      await loadAdminTeam(true);
+      return;
+    }
+
+    if (action === "remove") {
+      if (!confirm(
+        "Deseja remover este administrador auxiliar? A conta voltará ao tipo de acesso original."
+      )) return;
+
+      teamAction.disabled = true;
+
+      const { error } = await supabaseClient.rpc(
+        "remove_auxiliary_admin",
+        { p_user_id: userId }
+      );
+
+      if (error) {
+        alert(error.message || "Não foi possível remover o auxiliar.");
+        teamAction.disabled = false;
+        return;
+      }
+
+      adminEditingUserId = null;
+      adminEditingPermissions = [];
+
+      await loadAdminTeam(true);
+      return;
+    }
+  }
+
+
+  // Encerrar sessão administrativa
+  const adminLogout = event.target.closest("#admin-logout");
+
+  if (adminLogout) {
+    adminLogout.disabled = true;
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      adminLogout.disabled = false;
+
+      alert(
+        "Não foi possível encerrar a sessão. Tente novamente."
+      );
+
+      return;
+    }
+
+    adminSession = null;
+    adminProfile = null;
+    adminPermissions = [];
+    adminAuthChecked = true;
+    adminAuthMessage = "";
+    adminTab = "visao";
+
+    render();
+    return;
+  }
+
+  // Navegação da área do participante: preservada
+  const participantButton =
+    event.target.closest("[data-participant-tab]");
+
+  if (
+    participantButton &&
+    view === "participante" &&
+    participantSession
+  ) {
+    participantTab = participantButton.dataset.participantTab;
+    render();
+    return;
+  }
+
+  // Navegação geral
+  const viewButton = event.target.closest("[data-view]");
+
+  if (viewButton) {
+    event.preventDefault();
+    go(viewButton.dataset.view);
+    return;
+  }
+
+  // Abas administrativas: somente administrador geral
+  const adminTabButton = event.target.closest("[data-tab]");
+
+  if (
+    adminTabButton &&
+    adminProfile?.account_type === "admin_general"
+  ) {
+    adminTab = adminTabButton.dataset.tab;
+    render();
+  }
+
+});
+
+document.addEventListener("submit", async event => {
+  if (event.target.id !== "admin-aux-permissions-form") return;
+
+  event.preventDefault();
+
+  if (
+    adminProfile?.account_type !== "admin_general" ||
+    !adminEditingUserId
+  ) {
+    return;
+  }
+
+  const form = event.target;
+  const button = form.querySelector("button[type='submit']");
+  const message = document.getElementById("admin-team-form-message");
+
+  const permissions = Array.from(
+    form.querySelectorAll(
+      'input[name="permissions"]:checked'
+    )
+  ).map(input => input.value);
+
+  button.disabled = true;
+  message.textContent = "Salvando permissões...";
+
+  const { error } = await supabaseClient.rpc(
+    "configure_auxiliary_admin",
+    {
+      p_user_id: adminEditingUserId,
+      p_permissions: permissions
+    }
+  );
+
+  if (error) {
+    message.textContent =
+      error.message || "Não foi possível salvar as permissões.";
+
+    button.disabled = false;
+    return;
+  }
+
+  adminEditingUserId = null;
+  adminEditingPermissions = [];
+
+  adminTeamMessage = "Administrador auxiliar configurado com sucesso.";
+
+  await loadAdminTeam(true);
+});
+
+render();,e=>{const p=e.target.closest('[data-participant-tab]');if(p && view==='participante' && participantSession){participantTab=p.dataset.participantTab;render();return}const v=e.target.closest('[data-view]');if(v){e.preventDefault();go(v.dataset.view);return}const t=e.target.closest('[data-tab]');if(t){adminTab=t.dataset.tab;render();}});
