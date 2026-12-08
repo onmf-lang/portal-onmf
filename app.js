@@ -36,11 +36,18 @@ let participantTab = "overview";
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGi6a4F4QB9KdHch';
 const SUPABASE_URL = 'https://ddrxxuwgnzdlkivicazd.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_2dbDGTclnqKDFSEp_Bomng_Zcbiia0O';
+let passwordRecoveryMode = false;
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+supabaseClient.auth.onAuthStateChange(event => {
+  if (event === "PASSWORD_RECOVERY") {
+    passwordRecoveryMode = true;
+    render();
+  }
+});
 function go(v){view=v;render();window.scrollTo(0,0)}
 function home(){return `<section class="hero"><p class="eyebrow">OLIMPÍADA NACIONAL DE MATEMÁTICA FUNDAMENTAL</p><h1>Bem-vindo ao <span>Portal ONMF</span></h1><p class="lead">Um espaço para organizar inscrições, instituições de ensino e participantes da ONMF 2027.</p><div class="grid">
 <a class="card access" href="#" data-view="participante"><span class="num">01 · PARTICIPANTE</span><h2>Área do participante</h2><p>Acesso individual para estudantes inscritos diretamente na olimpíada.</p><span class="action">Entrar na área →</span></a>
@@ -1439,18 +1446,114 @@ function confirmAccess(){
   </div>`;
 }
 
+function passwordRecoveryScreen() {
+  queueMicrotask(() => {
+    const form = document.getElementById("password-recovery-form");
+    const message = document.getElementById("password-recovery-message");
+
+    if (!form || form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const password = document.getElementById("recovery-new-password").value;
+      const confirmation = document.getElementById("recovery-confirm-password").value;
+      const button = form.querySelector("button[type='submit']");
+
+      if (password !== confirmation) {
+        message.textContent = "As senhas não são iguais.";
+        return;
+      }
+
+      if (password.length < 12) {
+        message.textContent = "A senha deve ter pelo menos 12 caracteres.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Atualizando sua senha...";
+
+      try {
+        const { error } = await supabaseClient.auth.updateUser({
+          password: password
+        });
+
+        if (error) throw error;
+
+        await supabaseClient.auth.signOut();
+
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+
+        adminSession = null;
+        adminProfile = null;
+        adminPermissions = [];
+        adminAuthChecked = true;
+        adminAuthMessage = "Senha redefinida com sucesso. Entre com sua nova senha.";
+
+        passwordRecoveryMode = false;
+        view = "administracao";
+        render();
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Não foi possível redefinir sua senha.";
+        button.disabled = false;
+      }
+    });
+  });
+
+  return `
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">PORTAL ONMF 2027</p>
+        <h1>Redefinir senha</h1>
+        <p class="muted">Crie uma nova senha para sua conta administrativa.</p>
+      </div>
+    </div>
+
+    <div class="card form">
+      <form id="password-recovery-form">
+        <label class="field">
+          <span>Nova senha</span>
+          <input id="recovery-new-password" type="password"
+            minlength="12" autocomplete="new-password" required>
+        </label>
+
+        <label class="field">
+          <span>Confirme a nova senha</span>
+          <input id="recovery-confirm-password" type="password"
+            minlength="12" autocomplete="new-password" required>
+        </label>
+
+        <button class="btn" type="submit">Salvar nova senha</button>
+        <p class="help" id="password-recovery-message" aria-live="polite"></p>
+      </form>
+    </div>
+  `;
+}
+
+
 
 function render(){
   const params = new URLSearchParams(window.location.search);
   const isConfirmation = window.location.pathname === "/confirmar-acesso";
-  app.innerHTML = isConfirmation
+
+  app.innerHTML = passwordRecoveryMode
+    ? passwordRecoveryScreen()
+    : isConfirmation
     ? confirmAccess()
-    : view==='inicio'?home()
-    : view==='administracao'?admin()
-    : view==='instituicao'?school()
-    : view==='participante'?participant()
-    : login('');
+    : view === "inicio" ? home()
+    : view === "administracao" ? admin()
+    : view === "instituicao" ? school()
+    : view === "participante" ? participant()
+    : login("");
 }
+
 document.addEventListener("click", async event => {
   
   // Ações da gestão de administradores auxiliares
