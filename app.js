@@ -349,7 +349,7 @@ if (
   queueMicrotask(() => loadAdminTeam());
 }
 
-return ` `
+return `
     <div class="page-head">
       <div>
         <a href="#" class="back" data-view="inicio">← Início</a>
