@@ -2,6 +2,11 @@ const app=document.getElementById('app');
 const demoSchools=[{name:'Escola Exemplo',city:'Juazeiro–BA',cnpj:'00.000.000/0001-00',students:32,status:'Ativa'},{name:'Colégio Modelo',city:'Petrolina–PE',cnpj:'11.111.111/0001-11',students:18,status:'Pendente'}];
 const demoStudents=[{name:'Ana Exemplo',level:'N1',school:'Escola Exemplo',type:'Institucional'},{name:'Bruno Modelo',level:'N2',school:'—',type:'Individual'},{name:'Carla Exemplo',level:'N3',school:'Colégio Modelo',type:'Institucional'}];
 let view='inicio',adminTab='visao',schoolTab='visao';
+let participantSession = null;
+let participantRegistration = null;
+let participantAuthChecked = false;
+let participantAuthLoading = false;
+let participantAuthMessage = "";
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGi6a4F4QB9KdHch';
 const SUPABASE_URL = 'https://ddrxxuwgnzdlkivicazd.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_2dbDGTclnqKDFSEp_Bomng_Zcbiia0O';
@@ -34,8 +39,139 @@ if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function loadParticipantRegistration() {
+  const { data, error } = await supabaseClient.rpc(
+    "get_my_individual_registration"
+  );
+
+  if (error) {
+    throw new Error(error.message || "Não foi possível consultar sua inscrição.");
+  }
+
+  participantRegistration = Array.isArray(data) ? data[0] : data;
+
+  if (!participantRegistration) {
+    throw new Error("Não encontramos uma inscrição individual vinculada a esta conta.");
+  }
+}
+
+async function initializeParticipantSession() {
+  if (participantAuthLoading) return;
+
+  participantAuthLoading = true;
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    participantSession = data.session;
+
+    if (participantSession) {
+      await loadParticipantRegistration();
+    }
+  } catch (error) {
+    participantSession = null;
+    participantRegistration = null;
+    participantAuthMessage =
+      error.message || "Não foi possível carregar sua conta.";
+  } finally {
+    participantAuthChecked = true;
+    participantAuthLoading = false;
+
+    if (view === "participante") render();
+  }
+}
 function participant() {
   queueMicrotask(() => {
+    if (!participantAuthChecked && !participantAuthLoading) {
+      initializeParticipantSession();
+    }
+
+    const loginForm = document.getElementById("participant-login-form");
+    const loginMessage = document.getElementById("participant-login-message");
+
+    if (loginForm && loginMessage) {
+      loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const email = document
+          .getElementById("participant-login-email")
+          .value.trim()
+          .toLowerCase();
+
+        const password = document
+          .getElementById("participant-login-password")
+          .value;
+
+        const button = loginForm.querySelector("button");
+
+        button.disabled = true;
+        loginMessage.textContent = "Verificando seus dados...";
+
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+              email,
+              password
+            });
+
+          if (error) throw error;
+
+          participantSession = data.session;
+          await loadParticipantRegistration();
+
+          participantAuthChecked = true;
+          participantAuthMessage = "";
+          render();
+
+        } catch (error) {
+          participantSession = null;
+          participantRegistration = null;
+
+          loginMessage.textContent =
+            error.message === "Invalid login credentials"
+              ? "E-mail ou senha incorretos."
+              : error.message || "Não foi possível entrar.";
+
+          button.disabled = false;
+        }
+      });
+    }
+
+    const logoutButton = document.getElementById("participant-logout");
+
+    if (logoutButton) {
+      logoutButton.addEventListener("click", async () => {
+        logoutButton.disabled = true;
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+          logoutButton.disabled = false;
+          alert("Não foi possível sair da conta. Tente novamente.");
+          return;
+        }
+
+        participantSession = null;
+        participantRegistration = null;
+        participantAuthChecked = true;
+        participantAuthMessage = "";
+
+        render();
+      });
+    }
+
     const form = document.getElementById("individual-access-form");
     const message = document.getElementById("individual-access-message");
     const button = document.getElementById("individual-access-button");
@@ -63,8 +199,8 @@ function participant() {
       widgetId = window.turnstile.render(
         "#individual-turnstile",
         {
-          sitekey: "0x4AAAAAAGi6a4F4QB9KdHch",
-          callback: (token) => {
+          sitekey: TURNSTILE_SITE_KEY,
+          callback: token => {
             turnstileToken = token;
           },
           "expired-callback": () => {
@@ -81,7 +217,7 @@ function participant() {
 
     loadTurnstile();
 
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
 
       const fullName = document
@@ -118,19 +254,13 @@ function participant() {
             },
             body: JSON.stringify({
               full_name: fullName,
-              email: email,
+              email,
               turnstile_token: turnstileToken
             })
           }
         );
 
-        let result;
-
-        try {
-          result = await response.json();
-        } catch {
-          throw new Error("Resposta inválida do servidor.");
-        }
+        const result = await response.json();
 
         if (!response.ok || result.success !== true) {
           throw new Error(
@@ -139,14 +269,12 @@ function participant() {
         }
 
         message.textContent = result.message;
-
         form.reset();
-      } catch (error) {
-        console.error("Erro ao solicitar acesso:", error);
 
+      } catch (error) {
         message.textContent =
-          error.message ||
-          "Não foi possível enviar a solicitação. Tente novamente.";
+          error.message || "Não foi possível enviar a solicitação.";
+
       } finally {
         turnstileToken = "";
 
@@ -159,71 +287,198 @@ function participant() {
     });
   });
 
-  return `<div class="page-head">
-    <div>
-      <a href="#" class="back" data-view="inicio">← Início</a>
-      <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
-      <h1>Participante individual</h1>
-      <p class="muted">Acesse sua inscrição individual na ONMF 2027.</p>
+  if (!participantAuthChecked) {
+    return `
+      <div class="page-head">
+        <div>
+          <a href="#" class="back" data-view="inicio">← Início</a>
+          <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
+          <h1>Participante individual</h1>
+          <p class="muted">Carregando sua área...</p>
+        </div>
+      </div>
+      <div class="card form">
+        <p class="help">Verificando se você já possui uma sessão ativa.</p>
+      </div>`;
+  }
+
+  if (participantSession && participantRegistration) {
+    const r = participantRegistration;
+
+    const statusLabels = {
+      received: "Inscrição recebida",
+      under_review: "Em análise",
+      approved: "Aprovada",
+      rejected: "Não aprovada"
+    };
+
+    const status = statusLabels[r.registration_status] ||
+      r.registration_status ||
+      "Não informado";
+
+    const registrationDate = r.created_at
+      ? new Date(r.created_at).toLocaleDateString("pt-BR")
+      : "Não informada";
+
+    return `
+      <div class="page-head">
+        <div>
+          <a href="#" class="back" data-view="inicio">← Início</a>
+          <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
+          <h1>Minha inscrição</h1>
+          <p class="muted">Bem-vindo(a), ${escapeHtml(r.full_name)}.</p>
+        </div>
+        <button class="btn light" id="participant-logout" type="button">
+          Sair da conta
+        </button>
+      </div>
+
+      <div class="card form">
+        <h2 class="section-title">Dados da inscrição</h2>
+
+        <div class="stats">
+          <div class="card stat">
+            <span>Nome completo</span>
+            <strong>${escapeHtml(r.full_name)}</strong>
+          </div>
+          <div class="card stat">
+            <span>E-mail</span>
+            <strong>${escapeHtml(r.email)}</strong>
+          </div>
+          <div class="card stat">
+            <span>Nível</span>
+            <strong>${escapeHtml(r.level)}</strong>
+          </div>
+          <div class="card stat">
+            <span>Ano escolar</span>
+            <strong>${escapeHtml(r.school_year || "Não informado")}</strong>
+          </div>
+        </div>
+
+        <div class="notice">
+          <b>Situação:</b> ${escapeHtml(status)}
+          <br>
+          <b>Data do registro:</b> ${escapeHtml(registrationDate)}
+        </div>
+
+        <p class="help">
+          Este painel apresenta os dados da sua inscrição individual na ONMF 2027.
+        </p>
+      </div>`;
+  }
+
+  if (participantSession && !participantRegistration) {
+    return `
+      <div class="page-head">
+        <div>
+          <a href="#" class="back" data-view="inicio">← Início</a>
+          <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
+          <h1>Não foi possível carregar sua inscrição</h1>
+        </div>
+      </div>
+      <div class="card form">
+        <p class="help">${escapeHtml(participantAuthMessage || "Sua conta não possui uma inscrição individual vinculada.")}</p>
+        <button class="btn" id="participant-logout" type="button">
+          Sair da conta
+        </button>
+      </div>`;
+  }
+
+  return `
+    <div class="page-head">
+      <div>
+        <a href="#" class="back" data-view="inicio">← Início</a>
+        <p class="eyebrow">ÁREA DO PARTICIPANTE</p>
+        <h1>Participante individual</h1>
+        <p class="muted">Entre para consultar sua inscrição na ONMF 2027.</p>
+      </div>
     </div>
-  </div>
 
-  <div class="card form">
-    <h2 class="section-title">Solicitar meu acesso</h2>
+    <div class="card form">
+      <h2 class="section-title">Já tenho uma conta</h2>
 
-    <p class="help">
-      Informe os mesmos dados utilizados na inscrição individual.
-      Se os dados corresponderem a uma inscrição elegível,
-      enviaremos um link de confirmação para seu e-mail.
-    </p>
+      <form id="participant-login-form">
+        <label class="field">
+          <span>E-mail</span>
+          <input
+            id="participant-login-email"
+            type="email"
+            autocomplete="email"
+            placeholder="seuemail@exemplo.com"
+            required
+          >
+        </label>
 
-    <form id="individual-access-form">
-      <label class="field">
-        <span>Nome completo</span>
-        <input
-          id="individual-full-name"
-          type="text"
-          maxlength="150"
-          autocomplete="name"
-          placeholder="Seu nome completo"
-          required
+        <label class="field">
+          <span>Senha</span>
+          <input
+            id="participant-login-password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Sua senha"
+            required
+          >
+        </label>
+
+        <button class="btn" type="submit">Entrar</button>
+
+        <p class="help" id="participant-login-message" aria-live="polite">
+          ${escapeHtml(participantAuthMessage)}
+        </p>
+      </form>
+    </div>
+
+    <div class="card form" style="margin-top:16px">
+      <h2 class="section-title">Primeiro acesso</h2>
+
+      <p class="help">
+        Ainda não criou sua senha? Informe os mesmos dados utilizados
+        na inscrição para receber um link de confirmação por e-mail.
+      </p>
+
+      <form id="individual-access-form">
+        <label class="field">
+          <span>Nome completo</span>
+          <input
+            id="individual-full-name"
+            type="text"
+            maxlength="150"
+            autocomplete="name"
+            placeholder="Seu nome completo"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>E-mail utilizado na inscrição</span>
+          <input
+            id="individual-email"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            placeholder="seuemail@exemplo.com"
+            required
+          >
+        </label>
+
+        <div id="individual-turnstile"></div>
+
+        <button
+          class="btn"
+          id="individual-access-button"
+          type="submit"
         >
-      </label>
+          Solicitar link de acesso
+        </button>
 
-      <label class="field">
-        <span>E-mail utilizado na inscrição</span>
-        <input
-          id="individual-email"
-          type="email"
-          maxlength="254"
-          autocomplete="email"
-          placeholder="seuemail@exemplo.com"
-          required
-        >
-      </label>
+        <p class="help" id="individual-access-message" aria-live="polite"></p>
+      </form>
 
-      <div id="individual-turnstile"></div>
-
-      <button
-        class="btn"
-        id="individual-access-button"
-        type="submit"
-      >
-        Solicitar link de acesso
-      </button>
-
-      <p
-        class="help"
-        id="individual-access-message"
-        aria-live="polite"
-      ></p>
-    </form>
-
-    <p class="help">
-      Participantes inscritos por instituições de ensino
-      terão seu acesso organizado pelo painel institucional.
-    </p>
-  </div>`;
+      <p class="help">
+        Participantes inscritos por instituições de ensino terão seu acesso
+        organizado pelo painel institucional.
+      </p>
+    </div>`;
 }
 
 
