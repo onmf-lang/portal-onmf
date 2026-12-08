@@ -359,7 +359,14 @@ if (
 ) {
   queueMicrotask(() => loadAdminTeam());
 }
-
+if (
+  adminTab === "escolas" &&
+  !adminInstitutionsLoaded &&
+  !adminInstitutionsLoading
+) {
+  queueMicrotask(() => loadAdminInstitutions());
+}
+  
 return `
     <div class="page-head">
       <div>
@@ -708,8 +715,226 @@ function adminTeamContent() {
   `;
 }
 
-function adminContent(){if(adminTab==='escolas')return `<div class="card"><div class="row" style="justify-content:space-between"><h2 class="section-title">Instituições cadastradas</h2><button class="btn small" disabled>+ Cadastrar escola</button></div><div class="table-wrap"><table class="table"><tr><th>Instituição</th><th>Localidade</th><th>CNPJ (fictício)</th><th>Estudantes</th><th>Status</th></tr>${demoSchools.map(s=>`<tr><td>${s.name}</td><td>${s.city}</td><td>${s.cnpj}</td><td>${s.students}</td><td><span class="pill ${s.status==='Ativa'?'':'gold'}">${s.status}</span></td></tr>`).join('')}</table></div><p class="help">No sistema conectado, você poderá cadastrar escolas manualmente e criar o primeiro usuário responsável por cada instituição.</p></div>`;
-if(adminTab==='alunos')return `<div class="card"><h2 class="section-title">Participantes de demonstração</h2><div class="table-wrap"><table class="table"><tr><th>Nome fictício</th><th>Nível</th><th>Vínculo</th><th>Modalidade</th></tr>${demoStudents.map(s=>`<tr><td>${s.name}</td><td>${s.level}</td><td>${s.school}</td><td>${s.type}</td></tr>`).join('')}</table></div><p class="help">Os participantes institucionais serão gerenciados pela própria escola. Os individuais serão recebidos por integração com o formulário.</p></div>`;
+
+let adminInstitutions = [];
+let adminInstitutionsLoading = false;
+let adminInstitutionsLoaded = false;
+let adminInstitutionsMessage = "";
+let adminEditingInstitutionId = null;
+let adminInstitutionFormOpen = false;
+
+async function loadAdminInstitutions(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminInstitutionsLoading) return;
+  if (adminInstitutionsLoaded && !force) return;
+
+  adminInstitutionsLoading = true;
+  adminInstitutionsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("institutions")
+    .select(`
+      id,
+      legal_name,
+      display_name,
+      cnpj,
+      contact_email,
+      status,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  adminInstitutionsLoading = false;
+
+  if (error) {
+    adminInstitutionsMessage =
+      error.message || "Não foi possível carregar as instituições.";
+
+    adminInstitutionsLoaded = false;
+    render();
+    return;
+  }
+
+  adminInstitutions = data || [];
+  adminInstitutionsLoaded = true;
+
+  render();
+}
+
+function adminInstitutionForm() {
+  const institution = adminEditingInstitutionId
+    ? adminInstitutions.find(
+        item => item.id === adminEditingInstitutionId
+      )
+    : null;
+
+  if (adminEditingInstitutionId && !institution) {
+    return `<div class="card">Instituição não encontrada.</div>`;
+  }
+
+  return `
+    <div class="card form">
+      <div class="row" style="justify-content:space-between">
+        <h2 class="section-title">
+          ${institution ? "Editar instituição" : "Cadastrar escola"}
+        </h2>
+
+        <button
+          type="button"
+          class="btn light small"
+          data-institution-action="cancel"
+        >
+          Voltar
+        </button>
+      </div>
+
+      <form id="admin-institution-form">
+
+        <label class="field">
+          <span>Nome oficial da instituição *</span>
+          <input
+            name="legal_name"
+            type="text"
+            required
+            maxlength="200"
+            value="${escapeHtml(institution?.legal_name || "")}"
+            placeholder="Nome oficial da escola"
+          >
+        </label>
+
+        <label class="field">
+          <span>Nome de exibição</span>
+          <input
+            name="display_name"
+            type="text"
+            maxlength="200"
+            value="${escapeHtml(institution?.display_name || "")}"
+            placeholder="Nome pelo qual a escola é conhecida"
+          >
+        </label>
+
+        <label class="field">
+          <span>CNPJ (opcional)</span>
+          <input
+            name="cnpj"
+            type="text"
+            inputmode="numeric"
+            maxlength="14"
+            pattern="[0-9]{14}"
+            value="${escapeHtml(institution?.cnpj || "")}"
+            placeholder="Somente os 14 números"
+          >
+        </label>
+
+        <label class="field">
+          <span>E-mail de contato</span>
+          <input
+            name="contact_email"
+            type="email"
+            maxlength="254"
+            value="${escapeHtml(institution?.contact_email || "")}"
+            placeholder="contato@escola.com.br"
+          >
+        </label>
+
+        <label class="field">
+          <span>Situação</span>
+          <select name="status">
+            <option value="pending" ${!institution || institution.status === "pending" ? "selected" : ""}>Pendente</option>
+            <option value="active" ${institution?.status === "active" ? "selected" : ""}>Ativa</option>
+            <option value="suspended" ${institution?.status === "suspended" ? "selected" : ""}>Suspensa</option>
+            <option value="closed" ${institution?.status === "closed" ? "selected" : ""}>Encerrada</option>
+          </select>
+        </label>
+
+        <button class="btn" type="submit">
+          ${institution ? "Salvar alterações" : "Cadastrar instituição"}
+        </button>
+
+        <p class="help" id="admin-institution-message" aria-live="polite"></p>
+      </form>
+    </div>
+  `;
+}
+
+
+function adminContent(){
+if (adminTab === "escolas") {
+    if (adminInstitutionFormOpen) {
+    return adminInstitutionForm();
+  }
+  if (adminInstitutionsLoading) {
+    return `
+      <div class="card">
+        <p>Carregando instituições...</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 class="section-title">Instituições cadastradas</h2>
+          <p class="help">Gerencie as escolas registradas na ONMF.</p>
+        </div>
+
+        <button class="btn small" data-institution-action="new">
+          + Cadastrar escola
+        </button>
+      </div>
+
+      ${
+        adminInstitutionsMessage
+          ? `<p class="help">${escapeHtml(adminInstitutionsMessage)}</p>`
+          : ""
+      }
+
+      ${
+        adminInstitutions.length
+          ? `
+            <div class="table-wrap">
+              <table class="table">
+                <tr>
+                  <th>Instituição</th>
+                  <th>CNPJ</th>
+                  <th>E-mail</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+
+                ${adminInstitutions.map(institution => `
+                  <tr>
+                    <td>${escapeHtml(institution.display_name || institution.legal_name)}</td>
+                    <td>${escapeHtml(institution.cnpj || "Não informado")}</td>
+                    <td>${escapeHtml(institution.contact_email || "Não informado")}</td>
+                    <td>${escapeHtml(institution.status)}</td>
+                    <td>
+                      <button
+                        class="btn light small"
+                        data-institution-action="edit"
+                        data-institution-id="${institution.id}"
+                      >
+                        Editar
+                      </button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </table>
+            </div>
+          `
+          : `
+            <div class="empty">
+              Nenhuma instituição cadastrada até o momento.
+            </div>
+          `
+      }
+    </div>
+  `;
+}
+
 if(adminTab==='equipe') return adminTeamContent(); `<div class="split"><div class="card"><h2 class="section-title">Equipe administrativa</h2><div class="empty">Nenhum administrador auxiliar cadastrado nesta demonstração.</div></div><div class="card"><h2 class="section-title">Níveis de permissão</h2><p><b>Administrador geral</b><br><span class="muted">Acesso total, inclusive gestão da equipe.</span></p><p><b>Administrador auxiliar</b><br><span class="muted">Permissões definidas pelo administrador geral.</span></p><button class="btn" disabled>+ Convidar administrador</button></div></div>`;
 if(adminTab==='inscricoes')return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Inscrições individuais</h2><span class="pill gold">Controle administrativo</span><p class="help">Abrir ou encerrar o recebimento, consultar registros sincronizados e acompanhar lotes.</p><button class="btn light" disabled>Configurar inscrições</button></div><div class="card"><h2 class="section-title">Inscrições institucionais</h2><span class="pill gold">Controle administrativo</span><p class="help">Gerenciar solicitações, aprovar escolas e controlar o prazo institucional.</p><button class="btn light" disabled>Configurar instituições</button></div></div>`;
 if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">Integração com Google Forms e Sheets</h2><p>Fluxo planejado: Google Forms → Google Sheets → sincronização segura com o banco de dados do Portal ONMF.</p><ol class="help"><li>Identificar os formulários individuais e institucionais existentes.</li><li>Verificar as colunas e os campos das planilhas de respostas.</li><li>Configurar uma integração autenticada, sem expor credenciais no navegador.</li><li>Testar importação e prevenção de inscrições duplicadas.</li></ol><div class="notice">Não cole aqui chaves privadas, tokens ou senhas do Google. A integração ainda não está conectada.</div></div>`;
