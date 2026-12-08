@@ -71,9 +71,13 @@ async function loadAdminIdentity(session) {
     .eq("id", session.user.id)
     .maybeSingle();
 
-  if (profileError) {
-    throw new Error("Não foi possível verificar seu perfil administrativo.");
-  }
+if (profileError) {
+  console.error("ERRO AO CONSULTAR PERFIL ADMINISTRATIVO:", profileError);
+
+  throw new Error(
+    "Erro ao consultar perfil: " + profileError.message
+  );
+}
 
   if (
     !profile ||
