@@ -174,6 +174,8 @@ function adminLoginScreen() {
 
       const button = form.querySelector("button[type='submit']");
 
+      console.log("EDITANDO INSTITUIÇÃO:", adminEditingInstitutionId);
+console.log("DADOS DO FORMULÁRIO:", institutionData);
       button.disabled = true;
       message.textContent = "Verificando acesso...";
 
