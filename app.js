@@ -2080,13 +2080,18 @@ document.addEventListener("click", async event => {
   const adminTabButton = event.target.closest("[data-tab]");
 
   if (
-    adminTabButton &&
-    adminProfile?.account_type === "admin_general"
-  ) {
-    adminTab = adminTabButton.dataset.tab;
-    render();
+  adminTabButton &&
+  adminProfile?.account_type === "admin_general"
+) {
+  adminTab = adminTabButton.dataset.tab;
+
+  if (adminTab === "alunos") {
+    await loadAdminParticipants();
+    return;
   }
 
+  render();
+}
 });
 
 document.addEventListener("submit", async event => {
