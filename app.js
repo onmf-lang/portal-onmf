@@ -891,10 +891,9 @@ if (adminTab === "escolas") {
               <table class="table">
                 <tr>
                   <th>Instituição</th>
-                  <th>CNPJ</th>
-                  <th>E-mail</th>
-                  <th>Status</th>
-                  <th>Ação</th>
+<th>E-mail do professor responsável</th>
+<th>Status</th>
+<th>Ação</th>
                 </tr>
 
                 ${adminInstitutions.map(institution => `
