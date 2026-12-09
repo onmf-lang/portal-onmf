@@ -724,6 +724,15 @@ let adminInstitutionsLoaded = false;
 let adminInstitutionsMessage = "";
 let adminEditingInstitutionId = null;
 let adminInstitutionFormOpen = false;
+// Gestão de participantes
+let adminParticipants = [];
+let adminParticipantsLoading = false;
+let adminParticipantsLoaded = false;
+let adminParticipantsMessage = "";
+let adminParticipantsSearch = "";
+let adminParticipantsLevel = "all";
+let adminParticipantsOrigin = "all";
+let adminParticipantsStatus = "all";
 
 async function loadAdminInstitutions(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
