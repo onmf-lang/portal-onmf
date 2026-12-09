@@ -2026,12 +2026,11 @@ document.addEventListener("submit", async event => {
     const formData = new FormData(form);
 
     const institutionData = {
-      legal_name: formData.get("legal_name").trim(),
-      display_name: formData.get("display_name").trim() || null,
-      cnpj: formData.get("cnpj").trim() || null,
-      contact_email: formData.get("contact_email").trim() || null,
-      status: formData.get("status")
-    };
+  legal_name: formData.get("legal_name").trim(),
+  display_name: formData.get("display_name").trim() || null,
+  contact_email: formData.get("contact_email").trim(),
+  status: formData.get("status")
+};
 
     button.disabled = true;
     message.textContent = "Salvando instituição...";
