@@ -1044,6 +1044,94 @@ if(adminTab==='inscricoes')return `<div class="grid" style="grid-template-column
 if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">Integração com Google Forms e Sheets</h2><p>Fluxo planejado: Google Forms → Google Sheets → sincronização segura com o banco de dados do Portal ONMF.</p><ol class="help"><li>Identificar os formulários individuais e institucionais existentes.</li><li>Verificar as colunas e os campos das planilhas de respostas.</li><li>Configurar uma integração autenticada, sem expor credenciais no navegador.</li><li>Testar importação e prevenção de inscrições duplicadas.</li></ol><div class="notice">Não cole aqui chaves privadas, tokens ou senhas do Google. A integração ainda não está conectada.</div></div>`;
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
+function adminParticipantsContent() {
+  const total = adminParticipants.length;
+
+  const individuais = adminParticipants.filter(
+    item => item.origin === "Individual"
+  ).length;
+
+  const institucionais = adminParticipants.filter(
+    item => item.origin === "Institucional"
+  ).length;
+
+  const n1 = adminParticipants.filter(item => item.level === "N1").length;
+  const n2 = adminParticipants.filter(item => item.level === "N2").length;
+  const n3 = adminParticipants.filter(item => item.level === "N3").length;
+
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 class="section-title">Gestão de participantes</h2>
+          <p class="help">Consulte e acompanhe os estudantes inscritos na ONMF 2027.</p>
+        </div>
+
+        <button class="btn light small" data-participants-action="refresh">
+          Atualizar dados
+        </button>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="card">
+          <p class="muted">Total de participantes</p>
+          <h2>${total}</h2>
+        </div>
+        <div class="card">
+          <p class="muted">Inscrições individuais</p>
+          <h2>${individuais}</h2>
+        </div>
+        <div class="card">
+          <p class="muted">Inscrições institucionais</p>
+          <h2>${institucionais}</h2>
+        </div>
+        <div class="card">
+          <p class="muted">Distribuição por nível</p>
+          <p><b>N1:</b> ${n1} &nbsp; <b>N2:</b> ${n2} &nbsp; <b>N3:</b> ${n3}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Lista de participantes</h2>
+      <p class="help">Os registros individuais e institucionais serão apresentados juntos nesta tabela.</p>
+
+      ${
+        total
+          ? `
+            <div class="table-wrap">
+              <table class="table">
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Nível</th>
+                  <th>Ano escolar</th>
+                  <th>Origem</th>
+                  <th>Situação</th>
+                </tr>
+
+                ${adminParticipants.map(item => `
+                  <tr>
+                    <td>${escapeHtml(item.full_name || "Não informado")}</td>
+                    <td>${escapeHtml(item.email || "—")}</td>
+                    <td>${escapeHtml(item.level || "—")}</td>
+                    <td>${escapeHtml(item.school_year || "—")}</td>
+                    <td>${escapeHtml(item.origin)}</td>
+                    <td>${escapeHtml(item.registration_status || "—")}</td>
+                  </tr>
+                `).join("")}
+              </table>
+            </div>
+          `
+          : `
+            <div class="empty">
+              Nenhum participante encontrado.
+            </div>
+          `
+      }
+    </div>
+  `;
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
