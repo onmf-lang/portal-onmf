@@ -773,6 +773,88 @@ async function loadAdminInstitutions(force = false) {
 
   render();
 }
+async function loadAdminParticipants(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminParticipantsLoading) return;
+  if (adminParticipantsLoaded && !force) return;
+
+  adminParticipantsLoading = true;
+  adminParticipantsMessage = "";
+
+  render();
+
+  const [individualResult, institutionalResult] = await Promise.all([
+    supabaseClient
+      .from("individual_registrations")
+      .select(`
+        id,
+        full_name,
+        email,
+        level,
+        school_year,
+        registration_status,
+        registration_lot,
+        created_at
+      `),
+
+    supabaseClient
+      .from("institution_students")
+      .select(`
+        id,
+        full_name,
+        level,
+        school_year,
+        registration_status,
+        registration_code,
+        created_at,
+        institution:institutions (
+          legal_name,
+          display_name
+        )
+      `)
+  ]);
+
+  adminParticipantsLoading = false;
+
+  if (individualResult.error || institutionalResult.error) {
+    adminParticipantsMessage =
+      individualResult.error?.message ||
+      institutionalResult.error?.message ||
+      "Não foi possível carregar os participantes.";
+
+    adminParticipantsLoaded = false;
+    render();
+    return;
+  }
+
+  const individualParticipants = (individualResult.data || []).map(item => ({
+    ...item,
+    origin: "Individual",
+    institution_name: null
+  }));
+
+  const institutionalParticipants = (institutionalResult.data || []).map(item => ({
+    ...item,
+    email: null,
+    registration_lot: null,
+    origin: "Institucional",
+    institution_name:
+      item.institution?.display_name ||
+      item.institution?.legal_name ||
+      "Instituição não identificada"
+  }));
+
+  adminParticipants = [
+    ...individualParticipants,
+    ...institutionalParticipants
+  ].sort((a, b) => {
+    return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+  });
+
+  adminParticipantsLoaded = true;
+
+  render();
+}
 
 function adminInstitutionForm() {
   const institution = adminEditingInstitutionId
