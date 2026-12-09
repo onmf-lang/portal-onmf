@@ -827,16 +827,7 @@ function adminInstitutionForm() {
   >
 </label>
 
-        <label class="field">
-          <span>E-mail de contato</span>
-          <input
-            name="contact_email"
-            type="email"
-            maxlength="254"
-            value="${escapeHtml(institution?.contact_email || "")}"
-            placeholder="contato@escola.com.br"
-          >
-        </label>
+       
 
         <label class="field">
           <span>Situação</span>
