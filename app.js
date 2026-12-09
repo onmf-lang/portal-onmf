@@ -2178,6 +2178,21 @@ document.addEventListener("click", async event => {
     return;
   }
 
+  // Atualizar lista de participantes
+const participantsAction = event.target.closest("[data-participants-action]");
+
+if (participantsAction) {
+  const action = participantsAction.dataset.participantsAction;
+
+  if (
+    action === "refresh" &&
+    view === "administracao" &&
+    adminProfile?.account_type === "admin_general"
+  ) {
+    await loadAdminParticipants(true);
+    return;
+  }
+}
   // Navegação geral
   const viewButton = event.target.closest("[data-view]");
 
