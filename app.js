@@ -816,17 +816,16 @@ function adminInstitutionForm() {
         </label>
 
         <label class="field">
-          <span>CNPJ (opcional)</span>
-          <input
-            name="cnpj"
-            type="text"
-            inputmode="numeric"
-            maxlength="14"
-            pattern="[0-9]{14}"
-            value="${escapeHtml(institution?.cnpj || "")}"
-            placeholder="Somente os 14 números"
-          >
-        </label>
+  <span>E-mail do professor responsável *</span>
+  <input
+    name="contact_email"
+    type="email"
+    required
+    maxlength="254"
+    value="${escapeHtml(institution?.contact_email || "")}"
+    placeholder="professor@escola.com.br"
+  >
+</label>
 
         <label class="field">
           <span>E-mail de contato</span>
