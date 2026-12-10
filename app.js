@@ -2694,7 +2694,37 @@ if (
     render();
     return;
   }
+if (action === "delete") {
+  const productId = productAction.dataset.productId;
 
+  const product = adminProducts.find(
+    item => item.id === productId
+  );
+
+  if (!product) return;
+
+  const confirmed = confirm(
+    `Tem certeza de que deseja excluir o produto "${product.name}"? Essa ação não poderá ser desfeita.`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("official_products")
+    .delete()
+    .eq("id", productId);
+
+  if (error) {
+    alert("Não foi possível excluir o produto: " + error.message);
+    return;
+  }
+
+  adminProductsMessage = "";
+  await loadAdminProducts(true);
+
+  alert("Produto excluído com sucesso!");
+  return;
+}
   if (action === "refresh") {
     await loadAdminProducts(true);
     return;
