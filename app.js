@@ -1086,7 +1086,9 @@ if (adminTab === "escolas") {
     `;
   }
 
-  return adminProductsContent();
+  return adminProductFormOpen
+  ? adminProductForm()
+  : adminProductsContent();
 }
 if (adminTab === "alunos") {
   if (adminParticipantsLoading) {
