@@ -1184,6 +1184,7 @@ const availableStatuses = [
                   <th>Ano escolar</th>
                   <th>Origem</th>
                   <th>Situação</th>
+                  <th>Ações</th>
                 </tr>
 
                 ${filteredParticipants.map(item => `
@@ -1194,6 +1195,15 @@ const availableStatuses = [
                     <td>${escapeHtml(item.school_year || "—")}</td>
                     <td>${escapeHtml(item.origin)}</td>
                     <td>${escapeHtml(item.registration_status || "—")}</td>
+                    <td>
+  <button
+    class="btn light small"
+    data-participant-action="view"
+    data-participant-id="${escapeHtml(item.id)}"
+  >
+    Visualizar
+  </button>
+</td>
                   </tr>
                 `).join("")}
               </table>
