@@ -734,6 +734,13 @@ let adminParticipantsLevel = "all";
 let adminParticipantsOrigin = "all";
 let adminParticipantsStatus = "all";
 let adminSelectedParticipant = null;
+// Gestão de produtos oficiais
+let adminProducts = [];
+let adminProductsLoading = false;
+let adminProductsLoaded = false;
+let adminProductsMessage = "";
+let adminProductFormOpen = false;
+let adminEditingProductId = null;
 
 async function loadAdminInstitutions(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
