@@ -1358,6 +1358,200 @@ const availableStatuses = [
     </div>
   `;
 }
+function adminProductsContent() {
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 class="section-title">Produtos oficiais</h2>
+          <p class="help">
+            Cadastre e gerencie os produtos oficiais da ONMF.
+          </p>
+        </div>
+
+        <button class="btn small" data-products-action="new">
+          + Novo produto
+        </button>
+      </div>
+
+      ${
+        adminProducts.length
+          ? `
+            <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:16px">
+              ${adminProducts.map(product => `
+                <div class="card">
+                  ${
+                    product.image_url &&
+                    product.image_url.startsWith("https://")
+                      ? `
+                        <img
+                          src="${escapeHtml(product.image_url)}"
+                          alt="${escapeHtml(product.name)}"
+                          style="width:100%;height:190px;object-fit:cover;border-radius:12px"
+                        >
+                      `
+                      : `
+                        <div class="empty">
+                          Imagem não cadastrada
+                        </div>
+                      `
+                  }
+
+                  <h3>${escapeHtml(product.name)}</h3>
+
+                  <p class="muted">
+                    ${escapeHtml(product.description || "Sem descrição.")}
+                  </p>
+
+                  <p>
+                    <b>${Number(product.price).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL"
+                    })}</b>
+                  </p>
+
+                  <p class="help">
+                    ${product.is_active ? "Produto ativo" : "Produto inativo"}
+                  </p>
+
+                  <p class="help">
+                    Tamanhos: ${escapeHtml(
+                      product.sizes?.join(", ") || "Não informados"
+                    )}
+                  </p>
+                </div>
+              `).join("")}
+            </div>
+          `
+          : `
+            <div class="empty">
+              Nenhum produto cadastrado. Utilize o botão acima para adicionar o primeiro produto.
+            </div>
+          `
+      }
+    </div>
+  `;
+}
+function adminProductForm() {
+  const product = adminProducts.find(
+    item => item.id === adminEditingProductId
+  );
+
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 class="section-title">
+            ${product ? "Editar produto" : "Novo produto"}
+          </h2>
+          <p class="help">
+            Preencha as informações do produto oficial.
+          </p>
+        </div>
+
+        <button class="btn light small" data-products-action="back">
+          Voltar
+        </button>
+      </div>
+
+      <form id="admin-product-form">
+        <label class="field">
+          <span>Nome do produto *</span>
+          <input
+            name="name"
+            type="text"
+            required
+            maxlength="150"
+            value="${escapeHtml(product?.name || "")}"
+            placeholder="Ex.: Camisa oficial ONMF 2027"
+          >
+        </label>
+
+        <label class="field">
+          <span>Descrição</span>
+          <textarea
+            name="description"
+            rows="3"
+            placeholder="Descreva o produto..."
+          >${escapeHtml(product?.description || "")}</textarea>
+        </label>
+
+        <label class="field">
+          <span>Preço (R$) *</span>
+          <input
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            value="${Number(product?.price || 0).toFixed(2)}"
+          >
+        </label>
+
+        <label class="field">
+          <span>Tamanhos disponíveis</span>
+          <input
+            name="sizes"
+            type="text"
+            value="${escapeHtml(product?.sizes?.join(", ") || "")}"
+            placeholder="Ex.: P, M, G, GG"
+          >
+        </label>
+
+        <label class="field">
+          <span>Link para compra</span>
+          <input
+            name="purchase_url"
+            type="url"
+            value="${escapeHtml(product?.purchase_url || "")}"
+            placeholder="https://..."
+          >
+        </label>
+
+        <label class="field">
+          <span>Imagem do produto</span>
+          <input
+            id="product-image"
+            name="image"
+            type="file"
+            accept="image/*"
+          >
+        </label>
+
+        ${
+          product?.image_url
+            ? `
+              <div style="margin:12px 0">
+                <p class="help">Imagem atual:</p>
+                <img
+                  src="${escapeHtml(product.image_url)}"
+                  alt="Imagem atual do produto"
+                  style="width:160px;height:130px;object-fit:cover;border-radius:10px"
+                >
+              </div>
+            `
+            : ""
+        }
+
+        <label class="field">
+          <span>Situação do produto</span>
+          <select name="is_active">
+            <option value="true" ${product?.is_active !== false ? "selected" : ""}>
+              Ativo
+            </option>
+            <option value="false" ${product?.is_active === false ? "selected" : ""}>
+              Inativo
+            </option>
+          </select>
+        </label>
+
+        <button class="btn" type="submit">
+          Salvar produto
+        </button>
+      </form>
+    </div>
+  `;
+}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
