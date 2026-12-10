@@ -949,7 +949,48 @@ function adminInstitutionForm() {
     </div>
   `;
 }
+async function loadAdminProducts(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminProductsLoading) return;
+  if (adminProductsLoaded && !force) return;
 
+  adminProductsLoading = true;
+  adminProductsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("official_products")
+    .select(`
+      id,
+      name,
+      description,
+      price,
+      image_url,
+      sizes,
+      purchase_url,
+      is_active,
+      created_at,
+      updated_at
+    `)
+    .order("created_at", { ascending: false });
+
+  adminProductsLoading = false;
+
+  if (error) {
+    adminProductsMessage =
+      error.message || "Não foi possível carregar os produtos.";
+
+    adminProductsLoaded = false;
+    render();
+    return;
+  }
+
+  adminProducts = data || [];
+  adminProductsLoaded = true;
+
+  render();
+}
 
 function adminContent(){
 if (adminTab === "escolas") {
