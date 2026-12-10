@@ -2050,6 +2050,40 @@ function render(){
     : login("");
 }
 
+// Pesquisa de participantes
+document.addEventListener("input", event => {
+  if (event.target.id !== "participants-search") return;
+
+  adminParticipantsSearch = event.target.value;
+
+  const cursorPosition = event.target.selectionStart;
+
+  render();
+
+  const searchInput = document.getElementById("participants-search");
+
+  if (searchInput) {
+    searchInput.focus();
+    searchInput.setSelectionRange(cursorPosition, cursorPosition);
+  }
+});
+
+// Filtros de participantes
+document.addEventListener("change", event => {
+  const id = event.target.id;
+
+  if (id === "participants-level") {
+    adminParticipantsLevel = event.target.value;
+  } else if (id === "participants-origin") {
+    adminParticipantsOrigin = event.target.value;
+  } else if (id === "participants-status") {
+    adminParticipantsStatus = event.target.value;
+  } else {
+    return;
+  }
+
+  render();
+});
 document.addEventListener("click", async event => {
   
   // Ações da gestão de administradores auxiliares
