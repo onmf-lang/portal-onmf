@@ -1373,6 +1373,12 @@ function adminProductsContent() {
 
         <button class="btn small" data-products-action="new">
           + Novo produto
+          <button
+  class="btn light small"
+  data-products-action="refresh"
+>
+  Atualizar dados
+</button>
         </button>
       </div>
 
@@ -1421,6 +1427,15 @@ function adminProductsContent() {
                       product.sizes?.join(", ") || "Não informados"
                     )}
                   </p>
+                  <div class="row" style="gap:8px;margin-top:12px">
+  <button
+    class="btn light small"
+    data-products-action="edit"
+    data-product-id="${escapeHtml(product.id)}"
+  >
+    Editar
+  </button>
+</div>
                 </div>
               `).join("")}
             </div>
