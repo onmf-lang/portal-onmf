@@ -2814,7 +2814,103 @@ document.addEventListener("submit", async event => {
     await loadAdminInstitutions(true);
     return;
   }
+// Salvar produtos oficiais
+if (event.target.id === "admin-product-form") {
+  event.preventDefault();
 
+  const form = event.target;
+  const formData = new FormData(form);
+  const saveButton = form.querySelector('button[type="submit"]');
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Salvando...";
+
+  try {
+    const productName = formData.get("name").trim();
+    const imageFile = formData.get("image");
+
+    let imageUrl = adminProducts.find(
+      item => item.id === adminEditingProductId
+    )?.image_url || null;
+
+    // Enviar imagem para o Supabase Storage
+    if (imageFile && imageFile.size > 0) {
+      if (!imageFile.type.startsWith("image/")) {
+        throw new Error("Selecione um arquivo de imagem válido.");
+      }
+
+      const safeFileName = imageFile.name.replace(
+        /[^a-zA-Z0-9._-]/g,
+        "_"
+      );
+
+      const filePath = `${Date.now()}-${safeFileName}`;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("official-products")
+        .upload(filePath, imageFile);
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabaseClient
+        .storage
+        .from("official-products")
+        .getPublicUrl(filePath);
+
+      imageUrl = publicUrlData.publicUrl;
+    }
+
+    const sizesText = formData.get("sizes").trim();
+
+    const productData = {
+      name: productName,
+      description: formData.get("description").trim(),
+      price: Number(formData.get("price")),
+      image_url: imageUrl,
+      sizes: sizesText
+        ? sizesText.split(",").map(size => size.trim()).filter(Boolean)
+        : [],
+      purchase_url: formData.get("purchase_url").trim() || null,
+      is_active: formData.get("is_active") === "true",
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (adminEditingProductId) {
+      result = await supabaseClient
+        .from("official_products")
+        .update(productData)
+        .eq("id", adminEditingProductId);
+    } else {
+      result = await supabaseClient
+        .from("official_products")
+        .insert(productData);
+    }
+
+    if (result.error) throw result.error;
+
+    adminProductFormOpen = false;
+    adminEditingProductId = null;
+    adminProductsMessage = "";
+
+    await loadAdminProducts(true);
+
+    return;
+
+  } catch (error) {
+    console.error("Erro ao salvar produto:", error);
+
+    adminProductsMessage =
+      error.message || "Não foi possível salvar o produto.";
+
+    alert(adminProductsMessage);
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Salvar produto";
+  }
+}
   if (event.target.id !== "admin-aux-permissions-form") return;
 
   event.preventDefault();
