@@ -2633,7 +2633,43 @@ document.addEventListener("click", async event => {
     render();
     return;
   }
-  
+
+  // Ações de gestão de produtos oficiais
+const productAction = event.target.closest("[data-products-action]");
+
+if (
+  productAction &&
+  view === "administracao" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  const action = productAction.dataset.productsAction;
+
+  if (action === "new") {
+    adminEditingProductId = null;
+    adminProductFormOpen = true;
+    render();
+    return;
+  }
+
+  if (action === "edit") {
+    adminEditingProductId = productAction.dataset.productId;
+    adminProductFormOpen = true;
+    render();
+    return;
+  }
+
+  if (action === "back") {
+    adminProductFormOpen = false;
+    adminEditingProductId = null;
+    render();
+    return;
+  }
+
+  if (action === "refresh") {
+    await loadAdminProducts(true);
+    return;
+  }
+}
 // Ações de visualização de participantes
 const participantAction = event.target.closest("[data-participant-action]");
 
