@@ -1122,6 +1122,54 @@ const availableStatuses = [
     <div class="card">
       <h2 class="section-title">Lista de participantes</h2>
       <p class="help">Os registros individuais e institucionais serão apresentados juntos nesta tabela.</p>
+<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0">
+
+  <label class="field">
+    <span>Pesquisar participante</span>
+    <input
+      type="search"
+      id="participants-search"
+      placeholder="Nome, e-mail ou instituição"
+      value="${escapeHtml(adminParticipantsSearch)}"
+    >
+  </label>
+
+  <label class="field">
+    <span>Nível</span>
+    <select id="participants-level">
+      <option value="all" ${adminParticipantsLevel === "all" ? "selected" : ""}>Todos os níveis</option>
+      <option value="N1" ${adminParticipantsLevel === "N1" ? "selected" : ""}>N1</option>
+      <option value="N2" ${adminParticipantsLevel === "N2" ? "selected" : ""}>N2</option>
+      <option value="N3" ${adminParticipantsLevel === "N3" ? "selected" : ""}>N3</option>
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Origem da inscrição</span>
+    <select id="participants-origin">
+      <option value="all" ${adminParticipantsOrigin === "all" ? "selected" : ""}>Todas as origens</option>
+      <option value="Individual" ${adminParticipantsOrigin === "Individual" ? "selected" : ""}>Individual</option>
+      <option value="Institucional" ${adminParticipantsOrigin === "Institucional" ? "selected" : ""}>Institucional</option>
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Situação</span>
+    <select id="participants-status">
+      <option value="all" ${adminParticipantsStatus === "all" ? "selected" : ""}>Todas as situações</option>
+      ${availableStatuses.map(status => `
+        <option value="${escapeHtml(status)}" ${adminParticipantsStatus === status ? "selected" : ""}>
+          ${escapeHtml(status)}
+        </option>
+      `).join("")}
+    </select>
+  </label>
+
+</div>
+
+<p class="help">
+  Exibindo ${filteredParticipants.length} de ${total} participantes.
+</p>
 
       ${
         total
