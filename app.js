@@ -2367,24 +2367,30 @@ document.addEventListener("click", async event => {
     return;
   }
   
-// Visualizar participante
+// Ações de visualização de participantes
 const participantAction = event.target.closest("[data-participant-action]");
 
-if (participantAction) {
-  const participantId = participantAction.dataset.participantId;
+if (
+  participantAction &&
+  view === "administracao" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  const action = participantAction.dataset.participantAction;
 
-  if (
-    participantAction.dataset.participantAction === "view" &&
-    view === "administracao" &&
-    adminProfile?.account_type === "admin_general"
-  ) {
+  if (action === "view") {
+    const participantId = participantAction.dataset.participantId;
+
     adminSelectedParticipant = adminParticipants.find(
       item => item.id === participantId
-    );
-
-    render();
-    return;
+    ) || null;
   }
+
+  if (action === "back") {
+    adminSelectedParticipant = null;
+  }
+
+  render();
+  return;
 }
   // Atualizar lista de participantes
 const participantsAction = event.target.closest("[data-participants-action]");
