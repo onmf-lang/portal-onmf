@@ -2297,7 +2297,26 @@ document.addEventListener("click", async event => {
     render();
     return;
   }
+  
+// Visualizar participante
+const participantAction = event.target.closest("[data-participant-action]");
 
+if (participantAction) {
+  const participantId = participantAction.dataset.participantId;
+
+  if (
+    participantAction.dataset.participantAction === "view" &&
+    view === "administracao" &&
+    adminProfile?.account_type === "admin_general"
+  ) {
+    adminSelectedParticipant = adminParticipants.find(
+      item => item.id === participantId
+    );
+
+    render();
+    return;
+  }
+}
   // Atualizar lista de participantes
 const participantsAction = event.target.closest("[data-participants-action]");
 
