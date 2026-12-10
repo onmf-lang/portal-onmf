@@ -733,6 +733,7 @@ let adminParticipantsSearch = "";
 let adminParticipantsLevel = "all";
 let adminParticipantsOrigin = "all";
 let adminParticipantsStatus = "all";
+let adminSelectedParticipant = null;
 
 async function loadAdminInstitutions(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
