@@ -2478,6 +2478,11 @@ if (participantsAction) {
     return;
   }
 
+  if (adminTab === "produtos") {
+    await loadAdminProducts();
+    return;
+  }
+
   render();
 }
 });
