@@ -1046,6 +1046,75 @@ if(adminTab==='integracoes')return `<div class="card"><h2 class="section-title">
 return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class="card"><h2 class="section-title">Gestão de instituições</h2><p class="muted">Cadastro manual, responsáveis, representantes e listas de estudantes.</p><button class="btn light" data-tab="escolas">Ver instituições</button></div><div class="card"><h2 class="section-title">Gestão de participantes</h2><p class="muted">Organização separada das inscrições individuais e institucionais.</p><button class="btn light" data-tab="alunos">Ver participantes</button></div><div class="card"><h2 class="section-title">Equipe e permissões</h2><p class="muted">Você será o administrador geral; os auxiliares terão permissões limitadas.</p><button class="btn light" data-tab="equipe">Gerenciar equipe</button></div><div class="card"><h2 class="section-title">Configurações</h2><p class="muted">Controle de inscrições, comunicados e integrações.</p><button class="btn light" data-tab="inscricoes">Ver controles</button></div></div>`}
 function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
 function adminParticipantsContent() {
+    if (adminSelectedParticipant) {
+    const item = adminSelectedParticipant;
+
+    const registrationDate = item.created_at
+      ? new Date(item.created_at).toLocaleString("pt-BR")
+      : "Não informada";
+
+    return `
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div>
+            <h2 class="section-title">Detalhes do participante</h2>
+            <p class="help">Informações da inscrição na ONMF 2027.</p>
+          </div>
+
+          <button class="btn light small" data-participant-action="back">
+            Voltar à lista
+          </button>
+        </div>
+
+        <div class="card">
+          <p class="muted">Nome completo</p>
+          <h2>${escapeHtml(item.full_name || "Não informado")}</h2>
+        </div>
+
+        <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="card">
+            <p class="muted">E-mail</p>
+            <p><b>${escapeHtml(item.email || "Não informado")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Nível</p>
+            <p><b>${escapeHtml(item.level || "Não informado")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Ano escolar</p>
+            <p><b>${escapeHtml(item.school_year || "Não informado")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Origem</p>
+            <p><b>${escapeHtml(item.origin || "Não informada")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Instituição</p>
+            <p><b>${escapeHtml(item.institution_name || "—")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Situação da inscrição</p>
+            <p><b>${escapeHtml(item.registration_status || "Não informada")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Lote de inscrição</p>
+            <p><b>${escapeHtml(item.registration_lot || "—")}</b></p>
+          </div>
+
+          <div class="card">
+            <p class="muted">Data de inscrição</p>
+            <p><b>${escapeHtml(registrationDate)}</b></p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
   const total = adminParticipants.length;
 
   const individuais = adminParticipants.filter(
