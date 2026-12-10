@@ -1443,6 +1443,13 @@ function adminProductsContent() {
   >
     Editar
   </button>
+  <button
+  class="btn light small"
+  data-products-action="delete"
+  data-product-id="${escapeHtml(product.id)}"
+>
+  Excluir
+</button>
 </div>
                 </div>
               `).join("")}
