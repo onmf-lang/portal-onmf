@@ -1065,6 +1065,29 @@ if (adminTab === "escolas") {
   `;
 }
 
+  if (adminTab === "produtos") {
+  if (adminProductsLoading) {
+    return `
+      <div class="card">
+        <p>Carregando produtos oficiais...</p>
+      </div>
+    `;
+  }
+
+  if (adminProductsMessage) {
+    return `
+      <div class="card">
+        <h2 class="section-title">Gestão de produtos oficiais</h2>
+        <p class="help">${escapeHtml(adminProductsMessage)}</p>
+        <button class="btn light" data-products-action="refresh">
+          Tentar novamente
+        </button>
+      </div>
+    `;
+  }
+
+  return adminProductsContent();
+}
 if (adminTab === "alunos") {
   if (adminParticipantsLoading) {
     return `
