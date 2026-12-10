@@ -1058,7 +1058,34 @@ function adminParticipantsContent() {
   const n1 = adminParticipants.filter(item => item.level === "N1").length;
   const n2 = adminParticipants.filter(item => item.level === "N2").length;
   const n3 = adminParticipants.filter(item => item.level === "N3").length;
+const filteredParticipants = adminParticipants.filter(item => {
+  const search = adminParticipantsSearch.trim().toLowerCase();
 
+  const matchesSearch =
+    !search ||
+    (item.full_name || "").toLowerCase().includes(search) ||
+    (item.email || "").toLowerCase().includes(search) ||
+    (item.institution_name || "").toLowerCase().includes(search);
+
+  const matchesLevel =
+    adminParticipantsLevel === "all" ||
+    item.level === adminParticipantsLevel;
+
+  const matchesOrigin =
+    adminParticipantsOrigin === "all" ||
+    item.origin === adminParticipantsOrigin;
+
+  const matchesStatus =
+    adminParticipantsStatus === "all" ||
+    item.registration_status === adminParticipantsStatus;
+
+  return matchesSearch && matchesLevel && matchesOrigin && matchesStatus;
+});
+
+const availableStatuses = [
+  ...new Set(adminParticipants.map(item => item.registration_status).filter(Boolean))
+];
+  
   return `
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center">
