@@ -1171,9 +1171,9 @@ const availableStatuses = [
   Exibindo ${filteredParticipants.length} de ${total} participantes.
 </p>
 
-      ${
-        total
-          ? `
+     ${
+  filteredParticipants.length
+    ? `
             <div class="table-wrap">
               <table class="table">
                 <tr>
@@ -1185,7 +1185,7 @@ const availableStatuses = [
                   <th>Situação</th>
                 </tr>
 
-                ${adminParticipants.map(item => `
+                ${filteredParticipants.map(item => `
                   <tr>
                     <td>${escapeHtml(item.full_name || "Não informado")}</td>
                     <td>${escapeHtml(item.email || "—")}</td>
@@ -1200,7 +1200,7 @@ const availableStatuses = [
           `
           : `
             <div class="empty">
-              Nenhum participante encontrado.
+              Nenhum participante corresponde aos filtros selecionados.
             </div>
           `
       }
