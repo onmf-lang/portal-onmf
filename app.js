@@ -1111,6 +1111,43 @@ if (adminTab === "escolas") {
   `;
 }
 
+  if (adminTab === "gestao") {
+  return `
+    <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:16px">
+
+      <div class="card">
+        <h2 class="section-title">Provas</h2>
+        <p class="muted">
+          Cadastre, organize e disponibilize as provas oficiais da ONMF 2027.
+        </p>
+        <button class="btn light" data-academic-action="provas">
+          Gerenciar provas
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Premiações</h2>
+        <p class="muted">
+          Gerencie os resultados, medalhas, menções honrosas e premiados.
+        </p>
+        <button class="btn light" data-academic-action="premiacoes">
+          Gerenciar premiações
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Certificados</h2>
+        <p class="muted">
+          Organize a emissão e a disponibilização dos certificados.
+        </p>
+        <button class="btn light" data-academic-action="certificados">
+          Gerenciar certificados
+        </button>
+      </div>
+
+    </div>
+  `;
+}
   if (adminTab === "produtos") {
   if (adminProductsLoading) {
     return `
