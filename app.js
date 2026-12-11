@@ -2965,6 +2965,18 @@ if (action === "delete") {
     return;
   }
 }
+  // Ações da gestão acadêmica
+const academicAction = event.target.closest("[data-academic-action]");
+
+if (
+  academicAction &&
+  view === "administracao" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  adminAcademicSection = academicAction.dataset.academicAction;
+  render();
+  return;
+}
 // Ações de visualização de participantes
 const participantAction = event.target.closest("[data-participant-action]");
 
