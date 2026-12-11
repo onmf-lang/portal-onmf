@@ -1836,14 +1836,15 @@ function participant() {
       : "Não informada";
 
     const tabs = [
-      ["overview", "Visão geral", "⌂"],
-      ["registration", "Minha inscrição", "▤"],
-      ["exam", "Prova", "▣"],
-      ["awards", "Premiação", "✦"],
-      ["certificates", "Certificados", "◇"],
-      ["notices", "Comunicados", "◉"],
-      ["profile", "Meus dados", "○"]
-    ];
+  ["overview", "Visão geral", "⌂"],
+  ["registration", "Minha inscrição", "▤"],
+  ["exam", "Prova", "▣"],
+  ["awards", "Premiação", "✦"],
+  ["certificates", "Certificados", "◇"],
+  ["notices", "Comunicados", "◉"],
+  ["products", "Produtos oficiais", "🛍"],
+  ["profile", "Meus dados", "○"]
+];
 
     const nav = tabs.map(([key, label, symbol]) => `
       <button
