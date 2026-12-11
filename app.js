@@ -2077,7 +2077,6 @@ function participant() {
         `).join("")}
       </div>
     `;
-}
     } else if (participantTab === "profile") {
       section = `
         <div class="onmf-participant-sectionhead">
