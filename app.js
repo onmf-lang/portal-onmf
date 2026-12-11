@@ -2696,19 +2696,25 @@ document.addEventListener("click", async event => {
     return;
   }
 
-  // Navegação da área do participante: preservada
-  const participantButton =
-    event.target.closest("[data-participant-tab]");
+  // Navegação da área do participante
+const participantButton =
+  event.target.closest("[data-participant-tab]");
 
-  if (
-    participantButton &&
-    view === "participante" &&
-    participantSession
-  ) {
-    participantTab = participantButton.dataset.participantTab;
-    render();
+if (
+  participantButton &&
+  view === "participante" &&
+  participantSession
+) {
+  participantTab = participantButton.dataset.participantTab;
+
+  if (participantTab === "products") {
+    await loadParticipantProducts();
     return;
   }
+
+  render();
+  return;
+}
 
   // Ações de gestão de produtos oficiais
 const productAction = event.target.closest("[data-products-action]");
