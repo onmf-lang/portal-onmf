@@ -741,6 +741,11 @@ let adminProductsLoaded = false;
 let adminProductsMessage = "";
 let adminProductFormOpen = false;
 let adminEditingProductId = null;
+// Produtos oficiais disponíveis para participantes
+let participantProducts = [];
+let participantProductsLoading = false;
+let participantProductsLoaded = false;
+let participantProductsMessage = "";
 
 async function loadAdminInstitutions(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
@@ -988,6 +993,46 @@ async function loadAdminProducts(force = false) {
 
   adminProducts = data || [];
   adminProductsLoaded = true;
+
+  render();
+}
+async function loadParticipantProducts(force = false) {
+  if (!participantSession) return;
+  if (participantProductsLoading) return;
+  if (participantProductsLoaded && !force) return;
+
+  participantProductsLoading = true;
+  participantProductsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("official_products")
+    .select(`
+      id,
+      name,
+      description,
+      price,
+      image_url,
+      sizes,
+      purchase_url
+    `)
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  participantProductsLoading = false;
+
+  if (error) {
+    participantProductsMessage =
+      error.message || "Não foi possível carregar os produtos.";
+
+    participantProductsLoaded = false;
+    render();
+    return;
+  }
+
+  participantProducts = data || [];
+  participantProductsLoaded = true;
 
   render();
 }
