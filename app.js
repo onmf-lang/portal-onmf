@@ -742,6 +742,8 @@ let adminProductsLoaded = false;
 let adminProductsMessage = "";
 let adminProductFormOpen = false;
 let adminEditingProductId = null;
+// Gestão acadêmica
+let adminAcademicSection = "";
 // Produtos oficiais disponíveis para participantes
 let participantProducts = [];
 let participantProductsLoading = false;
