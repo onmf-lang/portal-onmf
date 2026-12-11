@@ -1988,7 +1988,98 @@ function participant() {
           <div><span>Data de inscrição</span><strong>${escapeHtml(registrationDate)}</strong></div>
         </div>
         <p class="onmf-participant-footnote">Se identificar alguma divergência nos dados, entre em contato com a organização da ONMF.</p>`;
-          } else if (participantTab === "profile") {
+          else if (participantTab === "products") {
+  if (participantProductsLoading) {
+    section = `
+      <div class="onmf-participant-card">
+        <p>Carregando produtos oficiais...</p>
+      </div>
+    `;
+  } else if (participantProductsMessage) {
+    section = `
+      <div class="onmf-participant-card">
+        <h2>Produtos oficiais</h2>
+        <p>${escapeHtml(participantProductsMessage)}</p>
+        <button
+          class="onmf-participant-button"
+          type="button"
+          data-participant-tab="products"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    `;
+  } else if (participantProducts.length === 0) {
+    section = `
+      <div class="onmf-participant-card">
+        <h2>Produtos oficiais</h2>
+        <p>
+          No momento, não há produtos oficiais disponíveis.
+          Quando houver novidades, elas aparecerão nesta área.
+        </p>
+      </div>
+    `;
+  } else {
+    section = `
+      <div class="onmf-participant-sectionhead">
+        <div>
+          <h2>Produtos oficiais</h2>
+          <p>Confira os produtos disponíveis da ONMF.</p>
+        </div>
+      </div>
+
+      <div class="onmf-products-grid">
+        ${participantProducts.map(product => `
+          <article class="onmf-product-card">
+            ${
+              product.image_url
+                ? `<img
+                    src="${escapeHtml(product.image_url)}"
+                    alt="${escapeHtml(product.name)}"
+                    class="onmf-product-image"
+                  >`
+                : ""
+            }
+
+            <div class="onmf-product-info">
+              <h3>${escapeHtml(product.name)}</h3>
+
+              ${
+                product.description
+                  ? `<p>${escapeHtml(product.description)}</p>`
+                  : ""
+              }
+
+              <strong>
+                ${Number(product.price).toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL"
+                })}
+              </strong>
+
+              ${
+                product.sizes?.length
+                  ? `<p><strong>Tamanhos:</strong> ${escapeHtml(product.sizes.join(", "))}</p>`
+                  : ""
+              }
+
+              ${
+                product.purchase_url
+                  ? `<a
+                      href="${escapeHtml(product.purchase_url)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >Ver opções de compra</a>`
+                  : `<p>Informações de compra em breve.</p>`
+              }
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+    } else if (participantTab === "profile") {
       section = `
         <div class="onmf-participant-sectionhead">
           <div>
@@ -2044,6 +2135,71 @@ function participant() {
     }
 
     return `
+    /* Catálogo de produtos oficiais */
+.onmf-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.onmf-product-card {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.onmf-product-image {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  background: #f8fafc;
+}
+
+.onmf-product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+
+.onmf-product-info h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.onmf-product-info p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.onmf-product-info > strong {
+  font-size: 19px;
+}
+
+.onmf-product-info a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.onmf-product-info a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .onmf-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onmf-product-image {
+    height: 200px;
+  }
+}
       <style>
         .onmf-participant-shell,.onmf-participant-shell *{box-sizing:border-box}
         .onmf-participant-shell{width:100%;max-width:1180px;min-width:0;margin:0 auto;color:#172033}
