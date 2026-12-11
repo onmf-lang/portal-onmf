@@ -1986,9 +1986,9 @@ function participant() {
           <div><span>Ano escolar</span><strong>${escapeHtml(r.school_year || "Não informado")}</strong></div>
           <div><span>Situação da inscrição</span><strong>${escapeHtml(status)}</strong></div>
           <div><span>Data de inscrição</span><strong>${escapeHtml(registrationDate)}</strong></div>
-        </div>
+                </div>
         <p class="onmf-participant-footnote">Se identificar alguma divergência nos dados, entre em contato com a organização da ONMF.</p>`;
-          else if (participantTab === "products") {
+    } else if (participantTab === "products") {
   if (participantProductsLoading) {
     section = `
       <div class="onmf-participant-card">
