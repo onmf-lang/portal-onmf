@@ -2133,9 +2133,7 @@ function participant() {
           <span class="onmf-participant-coming">Conteúdo ainda não disponível</span>
         </div>`;
     }
-
-    return `
-    /* Catálogo de produtos oficiais */
+/* Catálogo de produtos oficiais */
 .onmf-products-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -2200,6 +2198,7 @@ function participant() {
     height: 200px;
   }
 }
+    return `
       <style>
         .onmf-participant-shell,.onmf-participant-shell *{box-sizing:border-box}
         .onmf-participant-shell{width:100%;max-width:1180px;min-width:0;margin:0 auto;color:#172033}
