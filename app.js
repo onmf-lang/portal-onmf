@@ -2131,71 +2131,6 @@ function participant() {
           <span class="onmf-participant-coming">Conteúdo ainda não disponível</span>
         </div>`;
     }
-/* Catálogo de produtos oficiais */
-.onmf-products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 18px;
-  margin-top: 20px;
-}
-
-.onmf-product-card {
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  background: #fff;
-}
-
-.onmf-product-image {
-  display: block;
-  width: 100%;
-  height: 220px;
-  object-fit: contain;
-  background: #f8fafc;
-}
-
-.onmf-product-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-}
-
-.onmf-product-info h3 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.onmf-product-info p {
-  margin: 0;
-  line-height: 1.5;
-}
-
-.onmf-product-info > strong {
-  font-size: 19px;
-}
-
-.onmf-product-info a {
-  display: inline-block;
-  margin-top: 5px;
-  color: #2563eb;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.onmf-product-info a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 600px) {
-  .onmf-products-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .onmf-product-image {
-    height: 200px;
-  }
-}
     return `
       <style>
         .onmf-participant-shell,.onmf-participant-shell *{box-sizing:border-box}
@@ -2273,6 +2208,60 @@ function participant() {
           .onmf-participant-detailgrid{grid-template-columns:1fr}
           .onmf-participant-welcome{padding-bottom:18px}
         }
+        /* Catálogo de produtos oficiais */
+.onmf-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.onmf-product-card {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.onmf-product-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.onmf-product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+
+.onmf-product-info h3 {
+  margin: 0;
+}
+
+.onmf-product-info p {
+  margin: 0;
+  color: #64748b;
+}
+
+.onmf-product-info a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .onmf-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .onmf-product-image {
+    height: 200px;
+  }
+}
       </style>
 
       <section class="onmf-participant-shell">
