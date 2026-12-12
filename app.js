@@ -1113,15 +1113,56 @@ if (adminTab === "escolas") {
   `;
 }
 
-  if (adminTab === "gestao") {
+if (adminTab === "gestao") {
+
+  if (adminAcademicSection === "provas") {
+    return `
+      <div class="card">
+        <button class="btn light" data-academic-action="back">
+          Voltar à Gestão Acadêmica
+        </button>
+        <h2 class="section-title">Gestão de provas</h2>
+        <p class="muted">
+          Área de cadastro, edição e disponibilização das provas oficiais.
+        </p>
+      </div>
+    `;
+  }
+
+  if (adminAcademicSection === "premiacoes") {
+    return `
+      <div class="card">
+        <button class="btn light" data-academic-action="back">
+          Voltar à Gestão Acadêmica
+        </button>
+        <h2 class="section-title">Gestão de premiações</h2>
+        <p class="muted">
+          Área de gerenciamento de resultados, medalhas e menções honrosas.
+        </p>
+      </div>
+    `;
+  }
+
+  if (adminAcademicSection === "certificados") {
+    return `
+      <div class="card">
+        <button class="btn light" data-academic-action="back">
+          Voltar à Gestão Acadêmica
+        </button>
+        <h2 class="section-title">Gestão de certificados</h2>
+        <p class="muted">
+          Área de emissão e disponibilização dos certificados.
+        </p>
+      </div>
+    `;
+  }
+
   return `
     <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:16px">
 
       <div class="card">
         <h2 class="section-title">Provas</h2>
-        <p class="muted">
-          Cadastre, organize e disponibilize as provas oficiais da ONMF 2027.
-        </p>
+        <p class="muted">Cadastre e disponibilize as provas oficiais.</p>
         <button class="btn light" data-academic-action="provas">
           Gerenciar provas
         </button>
@@ -1129,9 +1170,7 @@ if (adminTab === "escolas") {
 
       <div class="card">
         <h2 class="section-title">Premiações</h2>
-        <p class="muted">
-          Gerencie os resultados, medalhas, menções honrosas e premiados.
-        </p>
+        <p class="muted">Gerencie resultados, medalhas e menções honrosas.</p>
         <button class="btn light" data-academic-action="premiacoes">
           Gerenciar premiações
         </button>
@@ -1139,9 +1178,7 @@ if (adminTab === "escolas") {
 
       <div class="card">
         <h2 class="section-title">Certificados</h2>
-        <p class="muted">
-          Organize a emissão e a disponibilização dos certificados.
-        </p>
+        <p class="muted">Organize a emissão e a disponibilização.</p>
         <button class="btn light" data-academic-action="certificados">
           Gerenciar certificados
         </button>
