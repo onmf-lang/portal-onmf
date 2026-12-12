@@ -1006,6 +1006,46 @@ async function loadAdminProducts(force = false) {
 
   render();
 }
+async function loadAdminExams(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminExamsLoading) return;
+  if (adminExamsLoaded && !force) return;
+
+  adminExamsLoading = true;
+  adminExamsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("official_exams")
+    .select(`
+      id,
+      title,
+      level,
+      description,
+      file_url,
+      is_active,
+      created_at,
+      updated_at
+    `)
+    .order("created_at", { ascending: false });
+
+  adminExamsLoading = false;
+
+  if (error) {
+    adminExamsMessage =
+      error.message || "Não foi possível carregar as provas.";
+
+    adminExamsLoaded = false;
+    render();
+    return;
+  }
+
+  adminExams = data || [];
+  adminExamsLoaded = true;
+
+  render();
+}
 async function loadParticipantProducts(force = false) {
   if (!participantSession) return;
   if (participantProductsLoading) return;
