@@ -3069,6 +3069,10 @@ if (
   academicAction.dataset.academicAction === "back"
     ? ""
     : academicAction.dataset.academicAction;
+  if (adminAcademicSection === "provas") {
+  loadAdminExams();
+  return;
+}
   render();
   return;
 }
