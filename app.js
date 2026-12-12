@@ -1163,6 +1163,14 @@ if (adminTab === "escolas") {
 if (adminTab === "gestao") {
 
   if (adminAcademicSection === "provas") {
+    if (adminExamsLoading) {
+  return `
+    <div class="card">
+      <h2 class="section-title">Gestão de provas</h2>
+      <p class="muted">Carregando provas...</p>
+    </div>
+  `;
+}
     return `
       <div class="card">
         <button class="btn light" data-academic-action="back">
