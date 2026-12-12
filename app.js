@@ -3010,7 +3010,10 @@ if (
   view === "administracao" &&
   adminProfile?.account_type === "admin_general"
 ) {
-  adminAcademicSection = academicAction.dataset.academicAction;
+ adminAcademicSection =
+  academicAction.dataset.academicAction === "back"
+    ? ""
+    : academicAction.dataset.academicAction;
   render();
   return;
 }
