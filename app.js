@@ -744,6 +744,13 @@ let adminProductFormOpen = false;
 let adminEditingProductId = null;
 // Gestão acadêmica
 let adminAcademicSection = "";
+// Gestão de provas
+let adminExams = [];
+let adminExamsLoading = false;
+let adminExamsLoaded = false;
+let adminExamsMessage = "";
+let adminExamFormOpen = false;
+let adminEditingExamId = null;
 // Produtos oficiais disponíveis para participantes
 let participantProducts = [];
 let participantProductsLoading = false;
