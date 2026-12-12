@@ -3108,6 +3108,28 @@ if (action === "delete") {
   }
 }
   // Ações da gestão acadêmica
+  // Ações de gestão de provas
+const examAction = event.target.closest("[data-exam-action]");
+
+if (
+  examAction &&
+  view === "administracao" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  const action = examAction.dataset.examAction;
+
+  if (action === "new") {
+    adminEditingExamId = null;
+    adminExamFormOpen = true;
+    render();
+    return;
+  }
+
+  if (action === "refresh") {
+    await loadAdminExams(true);
+    return;
+  }
+}
 const academicAction = event.target.closest("[data-academic-action]");
 
 if (
