@@ -1811,7 +1811,103 @@ function adminProductForm() {
     </div>
   `;
 }
+function adminExamForm() {
+  const exam = adminExams.find(
+    item => item.id === adminEditingExamId
+  );
 
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <h2 class="section-title">
+            ${exam ? "Editar prova" : "Cadastrar prova"}
+          </h2>
+          <p class="help">
+            Preencha as informações da prova oficial.
+          </p>
+        </div>
+
+        <button class="btn light small" data-exam-action="back">
+          Voltar
+        </button>
+      </div>
+
+      <form id="admin-exam-form">
+
+        <label class="field">
+          <span>Título da prova *</span>
+          <input
+            name="title"
+            type="text"
+            required
+            maxlength="150"
+            value="${escapeHtml(exam?.title || "")}"
+            placeholder="Ex.: Prova ONMF 2027"
+          >
+        </label>
+
+        <label class="field">
+          <span>Nível *</span>
+          <select name="level" required>
+            <option value="">Selecione o nível</option>
+            <option value="N1" ${exam?.level === "N1" ? "selected" : ""}>N1</option>
+            <option value="N2" ${exam?.level === "N2" ? "selected" : ""}>N2</option>
+            <option value="N3" ${exam?.level === "N3" ? "selected" : ""}>N3</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Descrição</span>
+          <textarea
+            name="description"
+            rows="3"
+            placeholder="Informações sobre a prova..."
+          >${escapeHtml(exam?.description || "")}</textarea>
+        </label>
+
+        <label class="field">
+          <span>Arquivo da prova (PDF)</span>
+          <input
+            name="file"
+            type="file"
+            accept="application/pdf,.pdf"
+          >
+        </label>
+
+        ${
+          exam?.file_url
+            ? `
+              <div style="margin:12px 0">
+                <p class="help">Arquivo atual:</p>
+                <a href="${escapeHtml(exam.file_url)}" target="_blank" rel="noopener noreferrer">
+                  Visualizar prova cadastrada
+                </a>
+              </div>
+            `
+            : ""
+        }
+
+        <label class="field">
+          <span>Situação da prova</span>
+          <select name="is_active">
+            <option value="true" ${exam?.is_active !== false ? "selected" : ""}>
+              Ativa
+            </option>
+            <option value="false" ${exam?.is_active === false ? "selected" : ""}>
+              Inativa
+            </option>
+          </select>
+        </label>
+
+        <button class="btn" type="submit">
+          Salvar prova
+        </button>
+
+      </form>
+    </div>
+  `;
+}
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
