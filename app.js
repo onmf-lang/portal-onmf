@@ -1171,7 +1171,9 @@ if (adminAcademicSection === "provas") {
       </div>
     `;
   }
-
+if (adminExamFormOpen) {
+  return adminExamForm();
+}
   if (adminExamsMessage) {
     return `
       <div class="card">
