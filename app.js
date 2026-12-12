@@ -1162,28 +1162,78 @@ if (adminTab === "escolas") {
 
 if (adminTab === "gestao") {
 
-  if (adminAcademicSection === "provas") {
-    if (adminExamsLoading) {
-  return `
-    <div class="card">
-      <h2 class="section-title">Gestão de provas</h2>
-      <p class="muted">Carregando provas...</p>
-    </div>
-  `;
-}
+if (adminAcademicSection === "provas") {
+  if (adminExamsLoading) {
+    return `
+      <div class="card">
+        <h2 class="section-title">Gestão de provas</h2>
+        <p class="muted">Carregando provas...</p>
+      </div>
+    `;
+  }
+
+  if (adminExamsMessage) {
     return `
       <div class="card">
         <button class="btn light" data-academic-action="back">
           Voltar à Gestão Acadêmica
         </button>
         <h2 class="section-title">Gestão de provas</h2>
-        <p class="muted">
-          Área de cadastro, edição e disponibilização das provas oficiais.
-        </p>
+        <p class="help">${escapeHtml(adminExamsMessage)}</p>
+        <button class="btn light" data-exam-action="refresh">
+          Tentar novamente
+        </button>
       </div>
     `;
   }
 
+  return `
+    <div class="card">
+      <button class="btn light" data-academic-action="back">
+        Voltar à Gestão Acadêmica
+      </button>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Gestão de provas</h2>
+          <p class="muted">
+            Cadastre e disponibilize as provas oficiais da ONMF 2027.
+          </p>
+        </div>
+
+        <button class="btn" data-exam-action="new">
+          + Cadastrar prova
+        </button>
+      </div>
+
+      ${
+        adminExams.length
+          ? `
+            <div class="list">
+              ${adminExams.map(exam => `
+                <div class="list-item">
+                  <div>
+                    <strong>${escapeHtml(exam.title)}</strong>
+                    <p class="muted">
+                      ${escapeHtml(exam.level || "Nível não informado")}
+                    </p>
+                    <span class="status">
+                      ${exam.is_active ? "Ativa" : "Inativa"}
+                    </span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `
+          : `
+            <div class="empty">
+              Nenhuma prova cadastrada. Utilize o botão acima para adicionar a primeira.
+            </div>
+          `
+      }
+    </div>
+  `;
+}
   if (adminAcademicSection === "premiacoes") {
     return `
       <div class="card">
