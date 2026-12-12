@@ -3060,7 +3060,12 @@ document.addEventListener("click", async event => {
       render();
       return;
     }
-
+if (action === "back") {
+  adminExamFormOpen = false;
+  adminEditingExamId = null;
+  render();
+  return;
+}
     // Abrir formulário de edição
     if (action === "edit") {
       const institutionId =
