@@ -1204,7 +1204,7 @@ if (adminExamFormOpen) {
         </div>
 
         <button class="btn" data-exam-action="new">
-          + Cadastrar prova
+          + Cadastrar simulados
         </button>
       </div>
 
