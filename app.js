@@ -3222,7 +3222,7 @@ if (
   academicAction.dataset.academicAction === "back"
     ? ""
     : academicAction.dataset.academicAction;
-  if (adminAcademicSection === "provas") {
+  if (adminAcademicSection === "simulados") {
   loadAdminExams();
   return;
 }
