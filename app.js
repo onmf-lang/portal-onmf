@@ -1823,10 +1823,10 @@ function adminExamForm() {
       <div class="row" style="justify-content:space-between;align-items:center">
         <div>
           <h2 class="section-title">
-            ${exam ? "Editar prova" : "Cadastrar prova"}
+            ${exam ? "Editar simulado" : "Cadastrar simulado"}
           </h2>
           <p class="help">
-            Preencha as informações da prova oficial.
+            Preencha as informações do simulado de estudo.
           </p>
         </div>
 
@@ -1838,14 +1838,14 @@ function adminExamForm() {
       <form id="admin-exam-form">
 
         <label class="field">
-          <span>Título da prova *</span>
+          <span>Título do simulado *</span>
           <input
             name="title"
             type="text"
             required
             maxlength="150"
             value="${escapeHtml(exam?.title || "")}"
-            placeholder="Ex.: Prova ONMF 2027"
+            placeholder="Ex.: Simulado ONMF 2027"
           >
         </label>
 
@@ -1864,34 +1864,12 @@ function adminExamForm() {
           <textarea
             name="description"
             rows="3"
-            placeholder="Informações sobre a prova..."
+            placeholder="Informações sobre o simulado..."
           >${escapeHtml(exam?.description || "")}</textarea>
         </label>
 
-        <label class="field">
-          <span>Arquivo da prova (PDF)</span>
-          <input
-            name="file"
-            type="file"
-            accept="application/pdf,.pdf"
-          >
-        </label>
-
-        ${
-          exam?.file_url
-            ? `
-              <div style="margin:12px 0">
-                <p class="help">Arquivo atual:</p>
-                <a href="${escapeHtml(exam.file_url)}" target="_blank" rel="noopener noreferrer">
-                  Visualizar prova cadastrada
-                </a>
-              </div>
-            `
-            : ""
-        }
-
-        <label class="field">
-          <span>Situação da prova</span>
+                <label class="field">
+          <span>Situação do simulado </span>
           <select name="is_active">
             <option value="true" ${exam?.is_active !== false ? "selected" : ""}>
               Ativa
@@ -1903,7 +1881,7 @@ function adminExamForm() {
         </label>
 
         <button class="btn" type="submit">
-          Salvar prova
+          Salvar simulado
         </button>
 
       </form>
