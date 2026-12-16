@@ -1204,7 +1204,7 @@ if (adminExamFormOpen) {
         </div>
 
         <button class="btn" data-exam-action="new">
-          + Cadastrar simulados
+          + Criar simulado
         </button>
       </div>
 
@@ -1220,7 +1220,7 @@ if (adminExamFormOpen) {
                       ${escapeHtml(exam.level || "Nível não informado")}
                     </p>
                     <span class="status">
-                      ${exam.is_active ? "Ativa" : "Inativa"}
+                      ${exam.is_active ? "Ativo" : "Inativo"}
                     </span>
                   </div>
                 </div>
@@ -1229,7 +1229,7 @@ if (adminExamFormOpen) {
           `
           : `
             <div class="empty">
-              Nenhuma prova cadastrada. Utilize o botão acima para adicionar a primeira.
+              Nenhum simulado cadastrado. Utilize o botão acima para adicionar o primeiro.
             </div>
           `
       }
@@ -1269,7 +1269,7 @@ if (adminExamFormOpen) {
 
       <div class="card">
         <h2 class="section-title">Simulados</h2>
-        <p class="muted">Cadastre e disponibilize simulados de estudo para os participantes da ONMF 2027..</p>
+        <p class="muted">Cadastre e disponibilize simulados de estudo para os participantes da ONMF 2027.</p>
         <button class="btn light" data-academic-action="simulados">
           Gerenciar simulados
         </button>
