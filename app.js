@@ -3189,7 +3189,7 @@ if (action === "delete") {
   }
 }
   // Ações da gestão acadêmica
-  // Ações de gestão de provas
+  // Ações de gestão de simulados
 const examAction = event.target.closest("[data-exam-action]");
 
 if (
