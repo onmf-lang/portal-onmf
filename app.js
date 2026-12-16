@@ -1166,8 +1166,8 @@ if (adminAcademicSection === "simulados") {
   if (adminExamsLoading) {
     return `
       <div class="card">
-        <h2 class="section-title">Gestão de provas</h2>
-        <p class="muted">Carregando provas...</p>
+        <h2 class="section-title">Gestão de simulados</h2>
+        <p class="muted">Carregando simulados...</p>
       </div>
     `;
   }
@@ -1180,7 +1180,7 @@ if (adminExamFormOpen) {
         <button class="btn light" data-academic-action="back">
           Voltar à Gestão Acadêmica
         </button>
-        <h2 class="section-title">Gestão de provas</h2>
+        <h2 class="section-title">Gestão de simulados</h2>
         <p class="help">${escapeHtml(adminExamsMessage)}</p>
         <button class="btn light" data-exam-action="refresh">
           Tentar novamente
@@ -1197,9 +1197,9 @@ if (adminExamFormOpen) {
 
       <div class="section-header">
         <div>
-          <h2 class="section-title">Gestão de provas</h2>
+          <h2 class="section-title">Gestão de simulados</h2>
           <p class="muted">
-            Cadastre e disponibilize as provas oficiais da ONMF 2027.
+            Cadastre e disponibilize simulados de estudo para os participantes da ONMF 2027.
           </p>
         </div>
 
@@ -1269,7 +1269,7 @@ if (adminExamFormOpen) {
 
       <div class="card">
         <h2 class="section-title">Simulados</h2>
-        <p class="muted">Cadastre e disponibilize as provas oficiais.</p>
+        <p class="muted">Cadastre e disponibilize simulados de estudo para os participantes da ONMF 2027..</p>
         <button class="btn light" data-academic-action="simulados">
           Gerenciar simulados
         </button>
