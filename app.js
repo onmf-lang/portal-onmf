@@ -1270,7 +1270,7 @@ if (adminExamFormOpen) {
       <div class="card">
         <h2 class="section-title">Simulados</h2>
         <p class="muted">Cadastre e disponibilize as provas oficiais.</p>
-        <button class="btn light" data-academic-action="provas">
+        <button class="btn light" data-academic-action="simulados">
           Gerenciar simulados
         </button>
       </div>
