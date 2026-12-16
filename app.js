@@ -744,7 +744,7 @@ let adminProductFormOpen = false;
 let adminEditingProductId = null;
 // Gestão acadêmica
 let adminAcademicSection = "";
-// Gestão de provas
+// Gestão de simulados
 let adminExams = [];
 let adminExamsLoading = false;
 let adminExamsLoaded = false;
