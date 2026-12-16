@@ -1162,7 +1162,7 @@ if (adminTab === "escolas") {
 
 if (adminTab === "gestao") {
 
-if (adminAcademicSection === "provas") {
+if (adminAcademicSection === "simulados") {
   if (adminExamsLoading) {
     return `
       <div class="card">
@@ -1271,7 +1271,7 @@ if (adminExamFormOpen) {
         <h2 class="section-title">Simulados</h2>
         <p class="muted">Cadastre e disponibilize as provas oficiais.</p>
         <button class="btn light" data-academic-action="provas">
-          Gerenciar provas
+          Gerenciar simulados
         </button>
       </div>
 
