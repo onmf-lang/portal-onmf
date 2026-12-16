@@ -1034,7 +1034,7 @@ async function loadAdminExams(force = false) {
 
   if (error) {
     adminExamsMessage =
-      error.message || "Não foi possível carregar as provas.";
+      error.message || "Não foi possível carregar os simulados.";
 
     adminExamsLoaded = false;
     render();
