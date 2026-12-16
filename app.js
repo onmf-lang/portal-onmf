@@ -1268,7 +1268,7 @@ if (adminExamFormOpen) {
     <div class="grid" style="grid-template-columns:repeat(2,1fr);gap:16px">
 
       <div class="card">
-        <h2 class="section-title">Provas</h2>
+        <h2 class="section-title">Simulados</h2>
         <p class="muted">Cadastre e disponibilize as provas oficiais.</p>
         <button class="btn light" data-academic-action="provas">
           Gerenciar provas
