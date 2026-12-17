@@ -3245,8 +3245,13 @@ if (
 ) {
   participantTab = participantButton.dataset.participantTab;
 
-  if (participantTab === "products") {
+   if (participantTab === "products") {
     await loadParticipantProducts();
+    return;
+  }
+
+  if (participantTab === "simulations") {
+    await loadParticipantSimulations();
     return;
   }
 
