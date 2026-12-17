@@ -3033,11 +3033,19 @@ document.addEventListener("click", async event => {
 
     // Abrir formulário de cadastro
     if (action === "new") {
-      adminEditingInstitutionId = null;
-      adminInstitutionFormOpen = true;
-      render();
-      return;
+  adminEditingExamId = null;
+  adminSimulationQuestions = [
+    {
+      statement: "",
+      options: ["", "", "", ""],
+      correct: "0",
+      points: 1
     }
+  ];
+  adminExamFormOpen = true;
+  render();
+  return;
+}
 if (action === "back") {
   adminExamFormOpen = false;
   adminEditingExamId = null;
