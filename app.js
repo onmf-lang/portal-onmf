@@ -1868,6 +1868,79 @@ function adminExamForm() {
           >${escapeHtml(exam?.description || "")}</textarea>
         </label>
 
+<div class="section-header">
+  <h3>Questões do simulado</h3>
+</div>
+
+${adminSimulationQuestions.map((question, index) => `
+  <div class="card" style="margin:16px 0">
+    <h3>Questão ${index + 1}</h3>
+
+    <label class="field">
+      <span>Enunciado da questão *</span>
+      <textarea
+        data-question-index="${index}"
+        data-question-field="statement"
+        rows="3"
+        required
+        placeholder="Digite o enunciado da questão..."
+      >${escapeHtml(question.statement)}</textarea>
+    </label>
+
+    <p class="help">Alternativas</p>
+
+    ${question.options.map((option, optionIndex) => `
+      <label class="field">
+        <span>Alternativa ${String.fromCharCode(65 + optionIndex)} *</span>
+        <input
+          type="text"
+          data-question-index="${index}"
+          data-option-index="${optionIndex}"
+          value="${escapeHtml(option)}"
+          required
+          placeholder="Digite a alternativa..."
+        >
+      </label>
+    `).join("")}
+
+    <label class="field">
+      <span>Resposta correta *</span>
+      <select
+        data-question-index="${index}"
+        data-question-field="correct"
+      >
+        ${question.options.map((option, optionIndex) => `
+          <option
+            value="${optionIndex}"
+            ${String(question.correct) === String(optionIndex) ? "selected" : ""}
+          >
+            Alternativa ${String.fromCharCode(65 + optionIndex)}
+          </option>
+        `).join("")}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Pontuação da questão</span>
+      <input
+        type="number"
+        min="1"
+        step="1"
+        data-question-index="${index}"
+        data-question-field="points"
+        value="${question.points}"
+        required
+      >
+    </label>
+  </div>
+`).join("")}
+<button
+  type="button"
+  class="btn light"
+  data-exam-action="add-question"
+>
+  + Adicionar questão
+</button>
                 <label class="field">
           <span>Situação do simulado </span>
           <select name="is_active">
