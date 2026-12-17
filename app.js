@@ -751,6 +751,7 @@ let adminExamsLoaded = false;
 let adminExamsMessage = "";
 let adminExamFormOpen = false;
 let adminEditingExamId = null;
+let adminSimulationQuestions = [];
 // Produtos oficiais disponíveis para participantes
 let participantProducts = [];
 let participantProductsLoading = false;
