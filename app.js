@@ -3365,6 +3365,13 @@ if (action === "add-question") {
     await loadAdminExams(true);
     return;
   }
+  if (action === "back") {
+  adminExamFormOpen = false;
+  adminEditingExamId = null;
+  adminSimulationQuestions = [];
+  render();
+  return;
+}
 }
 const academicAction = event.target.closest("[data-academic-action]");
 
