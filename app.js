@@ -2432,6 +2432,15 @@ function participant() {
             <strong>${escapeHtml(simulation.title)}</strong>
             <p>${escapeHtml(simulation.description || "Simulado de estudo da ONMF.")}</p>
             <small>${escapeHtml(simulation.level || "")}</small>
+
+<button
+  type="button"
+  class="btn-primary"
+  data-simulation-action="start"
+  data-simulation-id="${simulation.id}"
+>
+  Iniciar simulado
+</button>
           </div>
         `).join("")}
       </div>
