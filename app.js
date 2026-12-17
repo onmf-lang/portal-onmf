@@ -1094,6 +1094,7 @@ async function loadParticipantProducts(force = false) {
 }
 
 async function loadParticipantSimulations(force = false) {
+  console.log("FUNÇÃO DE SIMULADOS FOI CHAMADA");
   if (!participantSession || !participantRegistration) return;
   if (participantSimulationsLoading) return;
   if (participantSimulationsLoaded && !force) return;
