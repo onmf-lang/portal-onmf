@@ -757,7 +757,12 @@ let participantProducts = [];
 let participantProductsLoading = false;
 let participantProductsLoaded = false;
 let participantProductsMessage = "";
-
+// Simulados disponíveis para participantes
+let participantSimulations = [];
+let participantSimulationsLoading = false;
+let participantSimulationsLoaded = false;
+let participantSimulationsMessage = "";
+let participantSelectedSimulation = null;
 async function loadAdminInstitutions(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
   if (adminInstitutionsLoading) return;
