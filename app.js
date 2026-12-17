@@ -3567,6 +3567,98 @@ if (event.target.id === "admin-product-form") {
     saveButton.textContent = "Salvar produto";
   }
 }
+  // Salvar simulados
+if (event.target.id === "admin-exam-form") {
+  event.preventDefault();
+
+  const form = event.target;
+  const formData = new FormData(form);
+  const saveButton = form.querySelector('button[type="submit"]');
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Salvando...";
+
+  try {
+    // Atualizar os dados das questões antes de salvar
+    const fields = form.querySelectorAll("[data-question-index]");
+
+    fields.forEach(field => {
+      const index = Number(field.dataset.questionIndex);
+      const question = adminSimulationQuestions[index];
+
+      if (!question) return;
+
+      if (field.dataset.optionIndex !== undefined) {
+        question.options[Number(field.dataset.optionIndex)] = field.value.trim();
+      } else if (field.dataset.questionField === "statement") {
+        question.statement = field.value.trim();
+      } else if (field.dataset.questionField === "correct") {
+        question.correct = field.value;
+      } else if (field.dataset.questionField === "points") {
+        question.points = Number(field.value);
+      }
+    });
+
+    // Validar as questões
+    if (!adminSimulationQuestions.length) {
+      throw new Error("Adicione pelo menos uma questão.");
+    }
+
+    for (let i = 0; i < adminSimulationQuestions.length; i++) {
+      const question = adminSimulationQuestions[i];
+
+      if (
+        !question.statement ||
+        question.options.some(option => !option.trim()) ||
+        !Number.isInteger(question.points) ||
+        question.points < 1
+      ) {
+        throw new Error(`Verifique o preenchimento da questão ${i + 1}.`);
+      }
+    }
+
+    const simulationData = {
+      title: formData.get("title").trim(),
+      level: formData.get("level"),
+      description: formData.get("description").trim(),
+      questions: adminSimulationQuestions,
+      is_active: formData.get("is_active") === "true",
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (adminEditingExamId) {
+      result = await supabaseClient
+        .from("official_exams")
+        .update(simulationData)
+        .eq("id", adminEditingExamId);
+    } else {
+      result = await supabaseClient
+        .from("official_exams")
+        .insert(simulationData);
+    }
+
+    if (result.error) throw result.error;
+
+    adminExamFormOpen = false;
+    adminEditingExamId = null;
+    adminSimulationQuestions = [];
+    adminExamsMessage = "";
+
+    await loadAdminExams(true);
+
+    return;
+
+  } catch (error) {
+    console.error("Erro ao salvar simulado:", error);
+
+    alert(error.message || "Não foi possível salvar o simulado.");
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Salvar simulado";
+  }
+}
   if (event.target.id !== "admin-aux-permissions-form") return;
 
   event.preventDefault();
