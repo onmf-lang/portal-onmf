@@ -2377,6 +2377,65 @@ function participant() {
           <div><span>Data de inscrição</span><strong>${escapeHtml(registrationDate)}</strong></div>
                 </div>
         <p class="onmf-participant-footnote">Se identificar alguma divergência nos dados, entre em contato com a organização da ONMF.</p>`;
+  
+} else if (participantTab === "simulations") {
+  if (participantSimulationsLoading) {
+    section = `
+      <div class="onmf-participant-empty">
+        <p>Carregando simulados disponíveis...</p>
+      </div>
+    `;
+  } else if (participantSimulationsMessage) {
+    section = `
+      <div class="onmf-participant-empty">
+        <h2>Simulados</h2>
+        <p>${escapeHtml(participantSimulationsMessage)}</p>
+        <button
+          class="onmf-participant-button"
+          type="button"
+          data-participant-tab="simulations"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    `;
+  } else if (participantSimulations.length === 0) {
+    section = `
+      <div class="onmf-participant-empty">
+        <span class="onmf-participant-emptyicon">✎</span>
+        <h2>Nenhum simulado disponível</h2>
+        <p>
+          Ainda não há simulados publicados para o seu nível.
+          Volte em breve para conferir as novidades.
+        </p>
+      </div>
+    `;
+  } else {
+    section = `
+      <div class="onmf-participant-sectionhead">
+        <div>
+          <span class="onmf-participant-kicker">PRÁTICA E APRENDIZADO</span>
+          <h2>Simulados</h2>
+          <p>
+            Escolha um simulado e pratique seus conhecimentos
+            de Matemática.
+          </p>
+        </div>
+      </div>
+
+      <div class="onmf-participant-detailgrid">
+        ${participantSimulations.map(simulation => `
+          <div>
+            <span>Simulado</span>
+            <strong>${escapeHtml(simulation.title)}</strong>
+            <p>${escapeHtml(simulation.description || "Simulado de estudo da ONMF.")}</p>
+            <small>${escapeHtml(simulation.level || "")}</small>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
     } else if (participantTab === "products") {
   if (participantProductsLoading) {
     section = `
