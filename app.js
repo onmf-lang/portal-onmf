@@ -3279,7 +3279,38 @@ if (
   adminProfile?.account_type === "admin_general"
 ) {
   const action = examAction.dataset.examAction;
+if (action === "add-question") {
+  const fields = document.querySelectorAll(
+    "#admin-exam-form [data-question-index]"
+  );
 
+  fields.forEach(field => {
+    const index = Number(field.dataset.questionIndex);
+    const question = adminSimulationQuestions[index];
+
+    if (!question) return;
+
+    if (field.dataset.optionIndex !== undefined) {
+      question.options[Number(field.dataset.optionIndex)] = field.value;
+    } else if (field.dataset.questionField === "statement") {
+      question.statement = field.value;
+    } else if (field.dataset.questionField === "correct") {
+      question.correct = field.value;
+    } else if (field.dataset.questionField === "points") {
+      question.points = Number(field.value);
+    }
+  });
+
+  adminSimulationQuestions.push({
+    statement: "",
+    options: ["", "", "", ""],
+    correct: "0",
+    points: 1
+  });
+
+  render();
+  return;
+}
   if (action === "new") {
     adminEditingExamId = null;
     adminExamFormOpen = true;
