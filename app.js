@@ -2230,7 +2230,7 @@ function participant() {
     const tabs = [
   ["overview", "Visão geral", "⌂"],
   ["registration", "Minha inscrição", "▤"],
-  ["exam", "Simulados", "▣"],
+  ["exam", "Simulados", "✎"],
   ["awards", "Premiação", "✦"],
   ["certificates", "Certificados", "◇"],
   ["notices", "Comunicados", "◉"],
