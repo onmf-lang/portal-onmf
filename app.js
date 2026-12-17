@@ -1222,36 +1222,7 @@ if (adminExamFormOpen) {
                     </p>
                     <span class="status">
                       ${exam.is_active ? "Ativo" : "Inativo"}
-                      if (action === "delete") {
-  const examId = examAction.dataset.examId;
-
-  const confirmed = confirm(
-    "Tem certeza de que deseja excluir este simulado? Essa ação não poderá ser desfeita."
-  );
-
-  if (!confirmed) return;
-
-  try {
-    const { error } = await supabaseClient
-      .from("official_exams")
-      .delete()
-      .eq("id", examId);
-
-    if (error) throw error;
-
-    adminExamsMessage = "";
-    await loadAdminExams(true);
-
-    alert("Simulado excluído com sucesso!");
-
-  } catch (error) {
-    console.error("Erro ao excluir simulado:", error);
-    alert(error.message || "Não foi possível excluir o simulado.");
-  }
-
-  return;
-}
-                      <button
+                                           <button
   class="btn light small"
   data-exam-action="edit"
   data-exam-id="${exam.id}"
