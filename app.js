@@ -3340,7 +3340,8 @@ if (action === "back") {
   // Navegação da área do participante
 const participantButton =
   event.target.closest("[data-participant-tab]");
-
+console.log("CLIQUE DETECTADO:", participantButton?.dataset.participantTab);
+  
 if (
   participantButton &&
   view === "participante" &&
