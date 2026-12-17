@@ -1093,6 +1093,43 @@ async function loadParticipantProducts(force = false) {
   render();
 }
 
+async function loadParticipantSimulations(force = false) {
+  if (!participantSession || !participantRegistration) return;
+  if (participantSimulationsLoading) return;
+  if (participantSimulationsLoaded && !force) return;
+
+  participantSimulationsLoading = true;
+  participantSimulationsMessage = "";
+
+  render();
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "get_active_simulations",
+      {
+        p_level: participantRegistration.level
+      }
+    );
+
+    if (error) throw error;
+
+    participantSimulations = data || [];
+    participantSimulationsLoaded = true;
+
+  } catch (error) {
+    console.error("Erro ao carregar simulados:", error);
+
+    participantSimulationsMessage =
+      error.message || "Não foi possível carregar os simulados.";
+
+    participantSimulationsLoaded = false;
+
+  } finally {
+    participantSimulationsLoading = false;
+    render();
+  }
+}
+
 function adminContent(){
 if (adminTab === "escolas") {
     if (adminInstitutionFormOpen) {
