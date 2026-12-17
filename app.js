@@ -1221,6 +1221,13 @@ if (adminExamFormOpen) {
                     </p>
                     <span class="status">
                       ${exam.is_active ? "Ativo" : "Inativo"}
+                      <button
+  class="btn light small"
+  data-exam-action="edit"
+  data-exam-id="${exam.id}"
+>
+  Editar simulado
+</button>
                     </span>
                   </div>
                 </div>
