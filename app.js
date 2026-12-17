@@ -2339,7 +2339,7 @@ function participant() {
             <strong>Minha inscrição</strong>
             <small>Consulte seus dados</small>
           </button>
-          <button type="button" data-participant-tab="exam">
+          <button type="button" data-participant-tab="simulations">
             <span class="shortcut-icon">▣</span>
             <strong>Prova</strong>
             <small>Material será publicado aqui</small>
