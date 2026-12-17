@@ -1104,6 +1104,7 @@ async function loadParticipantSimulations(force = false) {
   render();
 
   try {
+    console.log("Nível do participante ao carregar simulados:", participantRegistration.level);
     const { data, error } = await supabaseClient.rpc(
       "get_active_simulations",
       {
