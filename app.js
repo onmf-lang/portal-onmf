@@ -3368,6 +3368,44 @@ if (action === "add-question") {
     render();
     return;
   }
+    if (action === "edit") {
+    const examId = examAction.dataset.examId;
+
+    const exam = adminExams.find(
+      item => item.id === examId
+    );
+
+    if (!exam) {
+      alert("Não foi possível localizar este simulado.");
+      return;
+    }
+
+    adminEditingExamId = examId;
+
+    adminSimulationQuestions = Array.isArray(exam.questions)
+      ? exam.questions.map(question => ({
+          statement: question.statement || "",
+          options: Array.isArray(question.options)
+            ? [...question.options]
+            : ["", "", "", ""],
+          correct: String(question.correct ?? "0"),
+          points: Number(question.points) || 1
+        }))
+      : [];
+
+    if (!adminSimulationQuestions.length) {
+      adminSimulationQuestions = [{
+        statement: "",
+        options: ["", "", "", ""],
+        correct: "0",
+        points: 1
+      }];
+    }
+
+    adminExamFormOpen = true;
+    render();
+    return;
+  }
 if (action === "delete") {
   const examId = examAction.dataset.examId;
 
