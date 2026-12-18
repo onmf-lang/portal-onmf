@@ -2672,6 +2672,46 @@ function participant() {
         .onmf-participant-detailgrid>div{border:1px solid #e8edf3;border-radius:11px;padding:15px;min-width:0}
         .onmf-participant-detailgrid span{display:block;font-size:11px;color:#7d899b;margin-bottom:8px}
         .onmf-participant-detailgrid strong{display:block;font-size:14px;line-height:1.5;color:#243751;overflow-wrap:anywhere;word-break:break-word}
+        /* Cartões dos simulados */
+.onmf-simulation-card{
+  border:1px solid #dce5f0;
+  border-radius:16px;
+  padding:20px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(31,55,85,.06);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.onmf-simulation-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 7px 20px rgba(31,55,85,.10);
+}
+
+.onmf-simulation-card button{
+  margin-top:8px;
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:#174b83;
+  color:#fff;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+  transition:background .2s ease;
+}
+
+.onmf-simulation-card button:hover{
+  background:#10365f;
+}
+
+@media(max-width:600px){
+  .onmf-participant-detailgrid{
+    grid-template-columns:1fr;
+  }
+}
         .onmf-participant-footnote{font-size:12px;line-height:1.6;color:#8491a5;margin:18px 0 0}
         .onmf-participant-empty{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 18px}
         .onmf-participant-emptyicon{width:62px;height:62px;border-radius:18px;background:#edf3fc;color:#17477f;display:grid;place-items:center;font-size:27px;margin-bottom:20px}
