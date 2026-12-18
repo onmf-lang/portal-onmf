@@ -2379,9 +2379,42 @@ function participant() {
           <div><span>Data de inscrição</span><strong>${escapeHtml(registrationDate)}</strong></div>
                 </div>
         <p class="onmf-participant-footnote">Se identificar alguma divergência nos dados, entre em contato com a organização da ONMF.</p>`;
-  
-} else if (participantTab === "simulations") {
-  if (participantSimulationsLoading) {
+  } else if (participantTab === "simulations") {
+  if (participantSelectedSimulation) {
+    const simulation = participantSelectedSimulation;
+    const questions = simulation.questions || [];
+
+    section = `
+      <div class="onmf-participant-sectionhead">
+        <div>
+          <span class="onmf-participant-kicker">PRÁTICA E APRENDIZADO</span>
+          <h2>${escapeHtml(simulation.title)}</h2>
+          <p>${escapeHtml(simulation.description || "Simulado de estudo da ONMF.")}</p>
+        </div>
+      </div>
+
+      <div class="onmf-participant-detailgrid">
+        ${questions.map((question, index) => `
+          <div>
+            <strong>Questão ${index + 1}</strong>
+            <p>${escapeHtml(question.statement || "")}</p>
+
+            ${(question.options || []).map((option, optionIndex) => `
+              <label>
+                <input
+                  type="radio"
+                  name="simulation-question-${index}"
+                  value="${optionIndex}"
+                  data-simulation-question="${index}"
+                >
+                ${escapeHtml(option)}
+              </label>
+            `).join("")}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else if (participantSimulationsLoading) {
     section = `
       <div class="onmf-participant-empty">
         <p>Carregando simulados disponíveis...</p>
