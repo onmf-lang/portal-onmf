@@ -2460,7 +2460,7 @@ function participant() {
 
       <div class="onmf-participant-detailgrid">
         ${participantSimulations.map(simulation => `
-          <div>
+          <div class="onmf-simulation-card">
             <span>Simulado</span>
             <strong>${escapeHtml(simulation.title)}</strong>
             <p>${escapeHtml(simulation.description || "Simulado de estudo da ONMF.")}</p>
