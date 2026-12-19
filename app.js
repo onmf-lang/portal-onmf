@@ -2411,9 +2411,20 @@ function participant() {
               </label>
             `).join("")}
           </div>
-        `).join("")}
-      </div>
-    `;
+             `).join("")}
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:18px">
+      <button
+        type="button"
+        class="btn-primary"
+        data-simulation-action="submit"
+        data-simulation-id="${simulation.id}"
+      >
+        Enviar respostas
+      </button>
+    </div>
+  `;
   } else if (participantSimulationsLoading) {
     section = `
       <div class="onmf-participant-empty">
