@@ -2701,11 +2701,31 @@ function participant() {
   margin-bottom:12px;
 }
 
-.onmf-question-card p{
+.onmf-question-card label{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 13px;
+  margin:8px 0;
+  border:1px solid #e5ebf2;
+  border-radius:9px;
+  background:#f9fbfd;
   color:#34445b;
   font-size:14px;
-  line-height:1.6;
-  margin-bottom:14px;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease;
+}
+
+.onmf-question-card label:hover{
+  background:#f0f5fb;
+  border-color:#b9cde2;
+}
+
+.onmf-question-card input[type="radio"]{
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+  accent-color:#174b83;
 }
 .onmf-simulation-card:hover{
   transform:translateY(-3px);
