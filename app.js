@@ -2684,7 +2684,29 @@ function participant() {
   gap:10px;
   transition:transform .2s ease, box-shadow .2s ease;
 }
+/* Cartões das questões */
+.onmf-question-card{
+  border:1px solid #e2eaf3;
+  border-radius:14px;
+  padding:20px;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(31,55,85,.04);
+  margin-bottom:14px;
+}
 
+.onmf-question-card strong{
+  display:block;
+  color:#174b83;
+  font-size:15px;
+  margin-bottom:12px;
+}
+
+.onmf-question-card p{
+  color:#34445b;
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:14px;
+}
 .onmf-simulation-card:hover{
   transform:translateY(-3px);
   box-shadow:0 7px 20px rgba(31,55,85,.10);
