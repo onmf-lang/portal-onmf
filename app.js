@@ -3493,30 +3493,77 @@ if (
   }
 
   return;
-}
-const participantButton =
-  event.target.closest("[data-participant-tab]");
-console.log("CLIQUE DETECTADO:", participantButton?.dataset.participantTab);
-  
+const simulationButton =
+  event.target.closest("[data-simulation-action]");
+
 if (
-  participantButton &&
+  simulationButton &&
   view === "participante" &&
   participantSession
 ) {
-  participantTab = participantButton.dataset.participantTab;
+  const action = simulationButton.dataset.simulationAction;
+  const simulationId = simulationButton.dataset.simulationId;
 
-   if (participantTab === "products") {
-    await loadParticipantProducts();
+  if (action === "start") {
+    participantSelectedSimulation =
+      participantSimulations.find(
+        simulation => simulation.id === simulationId
+      );
+
+    if (participantSelectedSimulation) {
+      render();
+    }
+
     return;
   }
 
-  if (participantTab === "simulations") {
-    await loadParticipantSimulations();
+  if (action === "submit") {
+    const questions =
+      participantSelectedSimulation?.questions || [];
+
+    const selectedAnswers = document.querySelectorAll(
+      "input[data-simulation-question]:checked"
+    );
+
+    if (selectedAnswers.length !== questions.length) {
+      alert("Responda a todas as questões antes de enviar.");
+      return;
+    }
+
+    const answers = Array.from(
+      selectedAnswers,
+      input => Number(input.value)
+    );
+
+    simulationButton.disabled = true;
+    simulationButton.textContent = "Corrigindo...";
+
+    const { data, error } = await supabaseClient.rpc(
+      "submit_simulation_attempt",
+      {
+        p_simulation_id: simulationId,
+        p_answers: answers
+      }
+    );
+
+    if (error) {
+      console.error("Erro ao enviar simulado:", error);
+      alert(error.message || "Não foi possível enviar suas respostas.");
+      simulationButton.disabled = false;
+      simulationButton.textContent = "Enviar respostas";
+      return;
+    }
+
+    alert(
+      `Simulado concluído!\n\n` +
+      `Pontuação: ${data.score} de ${data.max_score}\n` +
+      `Acertos: ${data.correct_count} de ${data.total_questions}`
+    );
+
+    participantSelectedSimulation = null;
+    render();
     return;
   }
-
-  render();
-  return;
 }
 
   // Ações de gestão de produtos oficiais
