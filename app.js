@@ -2395,8 +2395,8 @@ function participant() {
 
       <div class="onmf-participant-detailgrid">
         ${questions.map((question, index) => `
-          <div>
-            <strong>Questão ${index + 1}</strong>
+        <div class="onmf-question-card">
+          <strong>Questão ${index + 1}</strong>
             <p>${escapeHtml(question.statement || "")}</p>
 
             ${(question.options || []).map((option, optionIndex) => `
