@@ -3345,103 +3345,55 @@ document.addEventListener("click", async event => {
   }
 
 
-  // Ações do cadastro de instituições
-  const institutionAction = event.target.closest(
-    "[data-institution-action]"
-  );
+// Ações do cadastro de instituições
+const institutionAction = event.target.closest(
+  "[data-institution-action]"
+);
 
-  if (
-    institutionAction &&
-    view === "administracao" &&
-    adminTab === "escolas" &&
-    adminProfile?.account_type === "admin_general"
-  ) {
-    const action = institutionAction.dataset.institutionAction;
+if (
+  institutionAction &&
+  view === "administracao" &&
+  adminTab === "escolas" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  const action = institutionAction.dataset.institutionAction;
 
-    // Abrir formulário de cadastro
-    if (action === "new") {
-  adminEditingExamId = null;
-  adminSimulationQuestions = [
-    {
-      statement: "",
-      options: ["", "", "", ""],
-      correct: "0",
-      points: 1
-    }
-  ];
-  adminExamFormOpen = true;
-  render();
-  return;
-}
-    if (action === "edit") {
-  const examId = examAction.dataset.examId;
-
-  const exam = adminExams.find(
-    item => item.id === examId
-  );
-
-  if (!exam) return;
-
-  adminEditingExamId = examId;
-
-  adminSimulationQuestions = Array.isArray(exam.questions)
-    ? exam.questions.map(question => ({
-        statement: question.statement || "",
-        options: Array.isArray(question.options)
-          ? [...question.options]
-          : ["", "", "", ""],
-        correct: String(question.correct ?? "0"),
-        points: Number(question.points) || 1
-      }))
-    : [];
-
-  if (!adminSimulationQuestions.length) {
-    adminSimulationQuestions = [{
-      statement: "",
-      options: ["", "", "", ""],
-      correct: "0",
-      points: 1
-    }];
+  // Abrir formulário de cadastro
+  if (action === "new") {
+    adminEditingInstitutionId = null;
+    adminInstitutionFormOpen = true;
+    render();
+    return;
   }
 
-  adminExamFormOpen = true;
-  render();
-  return;
-}
-if (action === "back") {
-  adminExamFormOpen = false;
-  adminEditingExamId = null;
-  render();
-  return;
-}
-    // Abrir formulário de edição
-    if (action === "edit") {
-      const institutionId =
-        institutionAction.dataset.institutionId;
+  // Abrir formulário de edição
+  if (action === "edit") {
+    const institutionId =
+      institutionAction.dataset.institutionId;
 
-      const institution = adminInstitutions.find(
-        item => item.id === institutionId
-      );
+    const institution = adminInstitutions.find(
+      item => item.id === institutionId
+    );
 
-      if (!institution) {
-        alert("Instituição não encontrada.");
-        return;
-      }
-
-      adminEditingInstitutionId = institutionId;
-      adminInstitutionFormOpen = true;
-      render();
+    if (!institution) {
+      alert("Instituição não encontrada.");
       return;
     }
 
-    // Voltar para a listagem
-    if (action === "cancel") {
-      adminEditingInstitutionId = null;
-      adminInstitutionFormOpen = false;
-      render();
-      return;
-    }
+    adminEditingInstitutionId = institutionId;
+    adminInstitutionFormOpen = true;
+    render();
+    return;
   }
+
+  // Voltar para a listagem
+  if (action === "cancel") {
+    adminEditingInstitutionId = null;
+    adminInstitutionFormOpen = false;
+    render();
+    return;
+  }
+}
 
   // Encerrar sessão administrativa
   const adminLogout = event.target.closest("#admin-logout");
