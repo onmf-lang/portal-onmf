@@ -3473,26 +3473,6 @@ if (action === "back") {
   }
 
   // Navegação da área do participante
-  const simulationButton =
-  event.target.closest("[data-simulation-action]");
-
-if (
-  simulationButton &&
-  view === "participante" &&
-  participantSession
-) {
-  const simulationId = simulationButton.dataset.simulationId;
-
-  participantSelectedSimulation =
-    participantSimulations.find(
-      simulation => simulation.id === simulationId
-    );
-
-  if (participantSelectedSimulation) {
-    render();
-  }
-
-  return;
 const simulationButton =
   event.target.closest("[data-simulation-action]");
 
