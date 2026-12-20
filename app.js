@@ -3473,6 +3473,29 @@ if (action === "back") {
   }
 
   // Navegação da área do participante
+  const participantButton =
+  event.target.closest("[data-participant-tab]");
+
+if (
+  participantButton &&
+  view === "participante" &&
+  participantSession
+) {
+  participantTab = participantButton.dataset.participantTab;
+
+  if (participantTab === "products") {
+    await loadParticipantProducts();
+    return;
+  }
+
+  if (participantTab === "simulations") {
+    await loadParticipantSimulations();
+    return;
+  }
+
+  render();
+  return;
+}
 const simulationButton =
   event.target.closest("[data-simulation-action]");
 
