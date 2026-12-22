@@ -423,18 +423,18 @@ return `
       </div>
 
       <div class="card stat">
-        <span>Instituições</span>
-        <strong>—</strong>
+     <span>Instituições</span>
+<strong>${adminInstitutionsLoaded ? adminInstitutions.length : "—"}</strong>
       </div>
 
       <div class="card stat">
-        <span>Inscrições individuais</span>
-        <strong>—</strong>
+<span>Inscrições individuais</span>
+<strong>${adminParticipantsLoaded ? adminParticipants.filter(item => item.origin === "Individual").length : "—"}</strong>
       </div>
 
       <div class="card stat">
-        <span>Inscrições institucionais</span>
-        <strong>—</strong>
+       <span>Inscrições institucionais</span>
+<strong>${adminParticipantsLoaded ? adminParticipants.filter(item => item.origin === "Institucional").length : "—"}</strong>
       </div>
     </div>
 
