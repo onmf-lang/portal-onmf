@@ -1579,7 +1579,7 @@ if (adminTab === "comunicados") {
               Cancelar
             </button>
           </div>
-        </div>
+                </form>
       ` : ""}
 
       <div style="margin-top:20px">
