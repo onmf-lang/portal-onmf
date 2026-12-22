@@ -1032,6 +1032,47 @@ async function loadAdminProducts(force = false) {
 
   render();
 }
+async function loadAdminAnnouncements(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminAnnouncementsLoading) return;
+  if (adminAnnouncementsLoaded && !force) return;
+
+  adminAnnouncementsLoading = true;
+  adminAnnouncementsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("announcements")
+    .select(`
+      id,
+      type,
+      title,
+      message,
+      image_url,
+      caption,
+      is_published,
+      created_at,
+      updated_at
+    `)
+    .order("created_at", { ascending: false });
+
+  adminAnnouncementsLoading = false;
+
+  if (error) {
+    adminAnnouncementsMessage =
+      error.message || "Não foi possível carregar os comunicados.";
+
+    adminAnnouncementsLoaded = false;
+    render();
+    return;
+  }
+
+  adminAnnouncements = data || [];
+  adminAnnouncementsLoaded = true;
+
+  render();
+}
 async function loadAdminExams(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
   if (adminExamsLoading) return;
