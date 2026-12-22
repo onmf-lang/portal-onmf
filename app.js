@@ -3365,7 +3365,42 @@ document.addEventListener("change", event => {
   render();
 });
 document.addEventListener("click", async event => {
-  
+    // Ações da área de comunicados
+  const noticeAction = event.target.closest("[data-notice-action]");
+  const noticeType = event.target.closest("[data-notice-type]");
+
+  if (
+    view === "administracao" &&
+    adminProfile?.account_type === "admin_general"
+  ) {
+    if (noticeAction) {
+      const action = noticeAction.dataset.noticeAction;
+
+      if (action === "new") {
+        adminNoticeFormOpen = true;
+        adminNoticeType = "text";
+        render();
+        return;
+      }
+
+      if (action === "cancel") {
+        adminNoticeFormOpen = false;
+        render();
+        return;
+      }
+
+      if (action === "publish") {
+        alert("A publicação dos comunicados será ativada na próxima etapa.");
+        return;
+      }
+    }
+
+    if (noticeType) {
+      adminNoticeType = noticeType.dataset.noticeType;
+      render();
+      return;
+    }
+  }
   // Ações da gestão de administradores auxiliares
   const teamAction = event.target.closest("[data-admin-action]");
 
