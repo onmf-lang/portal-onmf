@@ -770,10 +770,6 @@ let adminAnnouncements = [];
 let adminAnnouncementsLoaded = false;
 let adminAnnouncementsLoading = false;
 let adminAnnouncementsMessage = "";
-let adminAnnouncements = [];
-let adminAnnouncementsLoaded = false;
-let adminAnnouncementsLoading = false;
-let adminAnnouncementsMessage = "";
 let adminEditingAnnouncementId = null;
 // Gestão de simulados
 let adminExams = [];
