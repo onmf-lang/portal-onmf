@@ -1421,13 +1421,112 @@ if(adminTab==='equipe') return adminTeamContent(); `<div class="split"><div clas
 if (adminTab === "comunicados") {
   return `
     <div class="card">
-      <h2 class="section-title">Comunicados</h2>
-      <p class="muted">
-        Crie e publique avisos oficiais da ONMF para os participantes
-        e as instituições de ensino.
-      </p>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Comunicados</h2>
+          <p class="muted">
+            Crie e publique avisos oficiais da ONMF para participantes
+            e instituições de ensino.
+          </p>
+        </div>
 
-      <div class="empty">
+        <button
+          class="btn btn-primary"
+          type="button"
+          data-notice-action="new"
+        >
+          + Novo comunicado
+        </button>
+      </div>
+
+      ${adminNoticeFormOpen ? `
+        <div class="card" style="margin-top:20px">
+          <h3>Novo comunicado</h3>
+
+          <p class="muted">
+            Escolha como deseja criar seu comunicado.
+          </p>
+
+          <div class="actions" style="margin:16px 0">
+            <button
+              type="button"
+              class="btn ${adminNoticeType === "text" ? "btn-primary" : "btn-secondary"}"
+              data-notice-type="text"
+            >
+              <span>✎</span> Por texto
+            </button>
+
+            <button
+              type="button"
+              class="btn ${adminNoticeType === "image" ? "btn-primary" : "btn-secondary"}"
+              data-notice-type="image"
+            >
+              <span>▧</span> Por imagem
+            </button>
+          </div>
+
+          <div class="field">
+            <label>Título do comunicado</label>
+            <input
+              type="text"
+              id="noticeTitle"
+              placeholder="Digite o título do comunicado"
+            >
+          </div>
+
+          ${adminNoticeType === "text" ? `
+            <div class="field">
+              <label>Mensagem</label>
+              <textarea
+                id="noticeMessage"
+                rows="6"
+                placeholder="Escreva o conteúdo do comunicado..."
+              ></textarea>
+            </div>
+          ` : `
+            <div class="field">
+              <label>Imagem do comunicado</label>
+              <input
+                type="file"
+                id="noticeImage"
+                accept="image/*"
+              >
+              <p class="muted">
+                Selecione a imagem que deseja utilizar no comunicado.
+              </p>
+            </div>
+
+            <div class="field">
+              <label>Legenda (opcional)</label>
+              <textarea
+                id="noticeCaption"
+                rows="3"
+                placeholder="Escreva uma legenda para a imagem..."
+              ></textarea>
+            </div>
+          `}
+
+          <div class="actions" style="margin-top:18px">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-notice-action="publish"
+            >
+              Publicar comunicado
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-notice-action="cancel"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="empty" style="margin-top:20px">
         Nenhum comunicado publicado até o momento.
       </div>
     </div>
