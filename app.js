@@ -1612,7 +1612,14 @@ if (adminTab === "comunicados") {
         >
           Editar
         </button>
-
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-notice-action="delete"
+          data-notice-id="${notice.id}"
+        >
+          Excluir
+        </button>
         ${!notice.is_published ? `
           <button
             type="button"
