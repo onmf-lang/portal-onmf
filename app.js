@@ -1525,10 +1525,12 @@ if (adminTab === "comunicados") {
           <div class="field">
             <label>Título do comunicado</label>
             <input
-              type="text"
-              id="noticeTitle"
-              placeholder="Digite o título do comunicado"
-            >
+  type="text"
+  id="noticeTitle"
+  name="title"
+  placeholder="Digite o título do comunicado"
+  required
+>
           </div>
 
           ${adminNoticeType === "text" ? `
