@@ -352,6 +352,21 @@ function admin() {
   }
 
  // Painel do administrador geral
+  if (
+  adminTab === "visao" &&
+  !adminParticipantsLoaded &&
+  !adminParticipantsLoading
+) {
+  queueMicrotask(() => loadAdminParticipants());
+}
+
+if (
+  adminTab === "visao" &&
+  !adminInstitutionsLoaded &&
+  !adminInstitutionsLoading
+) {
+  queueMicrotask(() => loadAdminInstitutions());
+}
 if (
   adminTab === "equipe" &&
   !adminUsersLoaded &&
