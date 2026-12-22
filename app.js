@@ -3592,7 +3592,31 @@ document.addEventListener("click", async event => {
   render();
   return;
 }
+if (action === "edit") {
+  const notice = adminAnnouncements.find(
+    item => item.id === noticeAction.dataset.noticeId
+  );
 
+  if (!notice) return;
+
+  adminNoticeEditingId = notice.id;
+  adminNoticeType = notice.type;
+  adminNoticeFormOpen = true;
+
+  render();
+
+  setTimeout(() => {
+    const titleInput = document.getElementById("noticeTitle");
+    const messageInput = document.getElementById("noticeMessage");
+    const captionInput = document.getElementById("noticeCaption");
+
+    if (titleInput) titleInput.value = notice.title || "";
+    if (messageInput) messageInput.value = notice.message || "";
+    if (captionInput) captionInput.value = notice.caption || "";
+  }, 0);
+
+  return;
+}
       if (action === "cancel") {
   adminNoticeFormOpen = false;
   adminNoticeEditingId = null;
