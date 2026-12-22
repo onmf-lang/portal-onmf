@@ -756,6 +756,9 @@ let adminProductFormOpen = false;
 let adminEditingProductId = null;
 // Gestão acadêmica
 let adminAcademicSection = "";
+// Gestão de comunicados
+let adminNoticeFormOpen = false;
+let adminNoticeType = "text";
 // Gestão de simulados
 let adminExams = [];
 let adminExamsLoading = false;
