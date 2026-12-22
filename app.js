@@ -1537,19 +1537,23 @@ if (adminTab === "comunicados") {
             <div class="field">
               <label>Mensagem</label>
               <textarea
-                id="noticeMessage"
-                rows="6"
-                placeholder="Escreva o conteúdo do comunicado..."
-              ></textarea>
+  id="noticeMessage"
+  name="message"
+  rows="6"
+  placeholder="Escreva o conteúdo do comunicado..."
+  required
+></textarea>
             </div>
           ` : `
             <div class="field">
               <label>Imagem do comunicado</label>
-              <input
-                type="file"
-                id="noticeImage"
-                accept="image/*"
-              >
+             <input
+  type="file"
+  id="noticeImage"
+  name="image"
+  accept="image/jpeg,image/png,image/webp"
+  required
+>
               <p class="muted">
                 Selecione a imagem que deseja utilizar no comunicado.
               </p>
@@ -1558,21 +1562,21 @@ if (adminTab === "comunicados") {
             <div class="field">
               <label>Legenda (opcional)</label>
               <textarea
-                id="noticeCaption"
-                rows="3"
-                placeholder="Escreva uma legenda para a imagem..."
-              ></textarea>
+  id="noticeCaption"
+  name="caption"
+  rows="3"
+  placeholder="Escreva uma legenda para a imagem..."
+></textarea>
             </div>
           `}
 
           <div class="actions" style="margin-top:18px">
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-notice-action="publish"
-            >
-              Publicar comunicado
-            </button>
+<button
+  type="submit"
+  class="btn btn-primary"
+>
+  Salvar comunicado
+</button>
 
             <button
               type="button"
