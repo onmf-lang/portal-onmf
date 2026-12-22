@@ -759,6 +759,11 @@ let adminAcademicSection = "";
 // Gestão de comunicados
 let adminNoticeFormOpen = false;
 let adminNoticeType = "text";
+let adminAnnouncements = [];
+let adminAnnouncementsLoaded = false;
+let adminAnnouncementsLoading = false;
+let adminAnnouncementsMessage = "";
+let adminEditingAnnouncementId = null;
 // Gestão de simulados
 let adminExams = [];
 let adminExamsLoading = false;
