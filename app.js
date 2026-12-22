@@ -1496,8 +1496,8 @@ if (adminTab === "comunicados") {
       </div>
 
       ${adminNoticeFormOpen ? `
-        <div class="card" style="margin-top:20px">
-          <h3>Novo comunicado</h3>
+<form id="admin-announcement-form" class="card" style="margin-top:20px">
+  <h3>${adminNoticeEditingId ? "Editar comunicado" : "Novo comunicado"}</h3>
 
           <p class="muted">
             Escolha como deseja criar seu comunicado.
