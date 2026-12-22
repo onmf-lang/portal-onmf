@@ -445,7 +445,8 @@ return `
           ["escolas", "Instituições"],
           ["alunos", "Participantes"],
           ["equipe", "Administradores"],
-           ["gestao", "Gestão acadêmica"]
+           ["gestao", "Gestão acadêmica"],
+          ["comunicados", "Comunicados"]
         ]
         .map(([key, title]) => `
           <button
