@@ -381,7 +381,13 @@ if (
 ) {
   queueMicrotask(() => loadAdminInstitutions());
 }
-  
+  if (
+  adminTab === "comunicados" &&
+  !adminAnnouncementsLoaded &&
+  !adminAnnouncementsLoading
+) {
+  queueMicrotask(() => loadAdminAnnouncements());
+}
 return `
     <div class="page-head">
       <div>
