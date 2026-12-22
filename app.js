@@ -1571,7 +1571,7 @@ if (adminTab === "comunicados") {
   type="submit"
   class="btn btn-primary"
 >
-  Salvar comunicado
+  ${adminNoticeEditingId ? "Salvar alterações" : "Salvar comunicado"}
 </button>
 
             <button
