@@ -765,6 +765,7 @@ let adminAcademicSection = "";
 // Gestão de comunicados
 let adminNoticeFormOpen = false;
 let adminNoticeType = "text";
+let adminNoticeEditingId = null;
 let adminAnnouncements = [];
 let adminAnnouncementsLoaded = false;
 let adminAnnouncementsLoading = false;
