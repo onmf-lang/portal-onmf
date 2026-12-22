@@ -1582,9 +1582,29 @@ if (adminTab === "comunicados") {
         </div>
       ` : ""}
 
-      <div class="empty" style="margin-top:20px">
-        Nenhum comunicado publicado até o momento.
-      </div>
+      <div style="margin-top:20px">
+  ${adminAnnouncementsLoading ? `
+    <div class="empty">Carregando comunicados...</div>
+  ` : adminAnnouncementsMessage ? `
+    <div class="empty">${adminAnnouncementsMessage}</div>
+  ` : adminAnnouncements.length === 0 ? `
+    <div class="empty">Nenhum comunicado cadastrado até o momento.</div>
+  ` : `
+    <div class="list">
+      ${adminAnnouncements.map(notice => `
+        <div class="list-item">
+          <div>
+            <strong>${notice.title}</strong>
+            <p class="muted">
+              ${notice.type === "text" ? "Comunicado por texto" : "Comunicado por imagem"}
+              · ${notice.is_published ? "Publicado" : "Não publicado"}
+            </p>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `}
+</div>
     </div>
   `;
 }
