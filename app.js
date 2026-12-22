@@ -2287,7 +2287,44 @@ async function loadParticipantRegistration() {
     throw new Error("Não encontramos uma inscrição individual vinculada a esta conta.");
   }
 }
+async function loadParticipantAnnouncements(force = false) {
+  if (!participantSession) return;
+  if (participantAnnouncementsLoading) return;
+  if (participantAnnouncementsLoaded && !force) return;
 
+  participantAnnouncementsLoading = true;
+  participantAnnouncementsMessage = "";
+
+  const { data, error } = await supabaseClient
+    .from("announcements")
+    .select(`
+      id,
+      type,
+      title,
+      message,
+      image_url,
+      caption,
+      created_at
+    `)
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  participantAnnouncementsLoading = false;
+
+  if (error) {
+    participantAnnouncementsMessage =
+      error.message || "Não foi possível carregar os comunicados.";
+
+    participantAnnouncementsLoaded = false;
+    render();
+    return;
+  }
+
+  participantAnnouncements = data || [];
+  participantAnnouncementsLoaded = true;
+
+  render();
+}
 async function initializeParticipantSession() {
   if (participantAuthLoading) return;
 
