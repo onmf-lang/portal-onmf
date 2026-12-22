@@ -3447,7 +3447,6 @@ document.addEventListener("change", event => {
 
   render();
 });
-document.addEventListener("click", async event => {
   // Salvar comunicados no Supabase
 document.addEventListener("submit", async event => {
   const form = event.target;
@@ -3555,6 +3554,8 @@ document.addEventListener("submit", async event => {
 
   await loadAdminAnnouncements(true);
 });
+document.addEventListener("click", async event => {
+
     // Ações da área de comunicados
   const noticeAction = event.target.closest("[data-notice-action]");
   const noticeType = event.target.closest("[data-notice-type]");
