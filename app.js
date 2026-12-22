@@ -2576,7 +2576,7 @@ function participant() {
       >
         <span class="onmf-participant-navicon" aria-hidden="true">${symbol}</span>
         <span>${label}</span>
-        ${["exam", "awards", "certificates", "notices"].includes(key)
+        ${["exam", "awards", "certificates"].includes(key)
           ? '<span class="onmf-participant-soon">Em breve</span>' : ""}
       </button>
     `).join("");
