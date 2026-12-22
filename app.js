@@ -3802,9 +3802,10 @@ if (participantsAction) {
   adminTab = adminTabButton.dataset.tab;
 
   if (adminTab === "alunos") {
-    await loadAdminParticipants();
-    return;
-  }
+  await loadAdminParticipants();
+  render();
+  return;
+}
 
   if (adminTab === "produtos") {
     await loadAdminProducts();
