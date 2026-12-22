@@ -3448,6 +3448,113 @@ document.addEventListener("change", event => {
   render();
 });
 document.addEventListener("click", async event => {
+  // Salvar comunicados no Supabase
+document.addEventListener("submit", async event => {
+  const form = event.target;
+
+  if (!form.matches("#admin-announcement-form")) return;
+
+  event.preventDefault();
+
+  if (
+    view !== "administracao" ||
+    adminProfile?.account_type !== "admin_general"
+  ) return;
+
+  const formData = new FormData(form);
+  const title = String(formData.get("title") || "").trim();
+
+  if (!title) {
+    alert("Informe o título do comunicado.");
+    return;
+  }
+
+  let imageUrl = null;
+  let message = null;
+  let caption = null;
+
+  if (adminNoticeType === "text") {
+    message = String(formData.get("message") || "").trim();
+
+    if (!message) {
+      alert("Escreva a mensagem do comunicado.");
+      return;
+    }
+  } else {
+    const imageFile = formData.get("image");
+
+    if (!imageFile || !imageFile.size) {
+      alert("Selecione uma imagem para o comunicado.");
+      return;
+    }
+
+    if (imageFile.size > 5 * 1024 * 1024) {
+      alert("A imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    const filePath =
+      `${Date.now()}-${imageFile.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("announcements")
+      .upload(filePath, imageFile);
+
+    if (uploadError) {
+      alert("Erro ao enviar a imagem: " + uploadError.message);
+      return;
+    }
+
+    const { data: publicData } = supabaseClient
+      .storage
+      .from("announcements")
+      .getPublicUrl(filePath);
+
+    imageUrl = publicData.publicUrl;
+    caption = String(formData.get("caption") || "").trim() || null;
+  }
+
+  const announcementData = {
+    type: adminNoticeType,
+    title,
+    message,
+    image_url: imageUrl,
+    caption,
+    is_published: false
+  };
+
+  let result;
+
+  if (adminNoticeEditingId) {
+    result = await supabaseClient
+      .from("announcements")
+      .update(announcementData)
+      .eq("id", adminNoticeEditingId);
+  } else {
+    const { data: userData } = await supabaseClient.auth.getUser();
+
+    result = await supabaseClient
+      .from("announcements")
+      .insert({
+        ...announcementData,
+        created_by: userData.user?.id || null
+      });
+  }
+
+  if (result.error) {
+    alert("Erro ao salvar comunicado: " + result.error.message);
+    return;
+  }
+
+  adminNoticeFormOpen = false;
+  adminNoticeEditingId = null;
+  adminAnnouncementsLoaded = false;
+
+  alert("Comunicado salvo com sucesso!");
+
+  await loadAdminAnnouncements(true);
+});
     // Ações da área de comunicados
   const noticeAction = event.target.closest("[data-notice-action]");
   const noticeType = event.target.closest("[data-notice-type]");
