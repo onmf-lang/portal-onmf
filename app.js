@@ -3568,17 +3568,20 @@ document.addEventListener("click", async event => {
       const action = noticeAction.dataset.noticeAction;
 
       if (action === "new") {
-        adminNoticeFormOpen = true;
-        adminNoticeType = "text";
-        render();
-        return;
-      }
+  adminNoticeFormOpen = true;
+  adminNoticeEditingId = null;
+  adminNoticeType = "text";
+  render();
+  return;
+}
 
       if (action === "cancel") {
-        adminNoticeFormOpen = false;
-        render();
-        return;
-      }
+  adminNoticeFormOpen = false;
+  adminNoticeEditingId = null;
+  adminNoticeType = "text";
+  render();
+  return;
+}
 
       if (action === "publish") {
         alert("A publicação dos comunicados será ativada na próxima etapa.");
