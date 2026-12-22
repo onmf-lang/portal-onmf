@@ -2910,15 +2910,71 @@ function participant() {
           icon: "◉"
         }
       };
-      const item = futureContent[participantTab] || futureContent.notices;
-      section = `
-        <div class="onmf-participant-empty">
-          <span class="onmf-participant-emptyicon">${item.icon}</span>
-          <span class="onmf-participant-kicker">${item.kicker}</span>
-          <h2>${item.title}</h2>
-          <p>${item.description}</p>
-          <span class="onmf-participant-coming">Conteúdo ainda não disponível</span>
-        </div>`;
+   const item = futureContent[participantTab] || futureContent.notices;
+
+if (participantTab === "notices") {
+  section = `
+    <div class="onmf-participant-sectionhead">
+      <div>
+        <span class="onmf-participant-kicker">INFORMAÇÕES OFICIAIS</span>
+        <h2>Comunicados</h2>
+        <p>Avisos e orientações publicados pela organização da ONMF.</p>
+      </div>
+    </div>
+
+    ${
+      participantAnnouncementsLoading
+        ? `<p>Carregando comunicados...</p>`
+        : participantAnnouncementsMessage
+          ? `<div class="onmf-participant-notice">
+              <p>${escapeHtml(participantAnnouncementsMessage)}</p>
+            </div>`
+          : participantAnnouncements.length === 0
+            ? `<div class="onmf-participant-empty">
+                <span class="onmf-participant-emptyicon">◉</span>
+                <h2>Nenhum comunicado publicado</h2>
+                <p>Quando a organização publicar um aviso, ele aparecerá aqui.</p>
+              </div>`
+            : `
+              <div style="display:grid;gap:16px">
+                ${participantAnnouncements.map(notice => `
+                  <article class="onmf-participant-notice">
+                    <h3>${escapeHtml(notice.title)}</h3>
+                    ${
+                      notice.type === "image" && notice.image_url
+                        ? `<img
+                            src="${escapeHtml(notice.image_url)}"
+                            alt="${escapeHtml(notice.caption || notice.title)}"
+                            style="display:block;width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin:12px 0"
+                          >`
+                        : ""
+                    }
+                    ${
+                      notice.message
+                        ? `<p>${escapeHtml(notice.message).replace(/\n/g, "<br>")}</p>`
+                        : ""
+                    }
+                    ${
+                      notice.caption
+                        ? `<p>${escapeHtml(notice.caption)}</p>`
+                        : ""
+                    }
+                  </article>
+                `).join("")}
+              </div>
+            `
+    }
+  `;
+} else {
+  section = `
+    <div class="onmf-participant-empty">
+      <span class="onmf-participant-emptyicon">${item.icon}</span>
+      <span class="onmf-participant-kicker">${item.kicker}</span>
+      <h2>${item.title}</h2>
+      <p>${item.description}</p>
+      <span class="onmf-participant-coming">Conteúdo ainda não disponível</span>
+    </div>`;
+}
     }
     return `
       <style>
