@@ -418,8 +418,8 @@ return `
 
     <div class="stats">
       <div class="card stat">
-        <span>Participantes</span>
-        <strong>—</strong>
+       <span>Participantes</span>
+<strong>${adminParticipantsLoaded ? adminParticipants.length : "—"}</strong>
       </div>
 
       <div class="card stat">
