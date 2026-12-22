@@ -2535,6 +2535,13 @@ function participant() {
 
   if (participantSession && participantRegistration) {
     const r = participantRegistration;
+    if (
+  participantTab === "notices" &&
+  !participantAnnouncementsLoaded &&
+  !participantAnnouncementsLoading
+) {
+  queueMicrotask(() => loadParticipantAnnouncements());
+}
     const statusLabels = {
       received: "Inscrição recebida",
       under_review: "Em análise",
