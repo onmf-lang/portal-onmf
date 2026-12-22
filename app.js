@@ -3599,6 +3599,30 @@ document.addEventListener("click", async event => {
   render();
   return;
 }
+      if (action === "delete") {
+  const confirmed = confirm(
+    "Tem certeza de que deseja excluir este comunicado? Esta ação não poderá ser desfeita."
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("announcements")
+    .delete()
+    .eq("id", noticeAction.dataset.noticeId);
+
+  if (error) {
+    alert("Erro ao excluir comunicado: " + error.message);
+    return;
+  }
+
+  adminAnnouncementsLoaded = false;
+
+  alert("Comunicado excluído com sucesso!");
+
+  await loadAdminAnnouncements(true);
+  return;
+}
 if (action === "edit") {
   const notice = adminAnnouncements.find(
     item => item.id === noticeAction.dataset.noticeId
