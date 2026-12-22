@@ -1602,6 +1602,18 @@ if (adminTab === "comunicados") {
               ${notice.type === "text" ? "Comunicado por texto" : "Comunicado por imagem"}
               · ${notice.is_published ? "Publicado" : "Não publicado"}
             </p>
+            <div class="actions" style="margin-top:10px">
+  ${!notice.is_published ? `
+    <button
+      type="button"
+      class="btn btn-primary"
+      data-notice-action="publish"
+      data-notice-id="${notice.id}"
+    >
+      Publicar
+    </button>
+  ` : ""}
+</div>
           </div>
         </div>
       `).join("")}
