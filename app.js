@@ -430,9 +430,7 @@ return `
           ["escolas", "Instituições"],
           ["alunos", "Participantes"],
           ["equipe", "Administradores"],
-                    ["inscricoes", "Controle de inscrições"],
-          ["integracoes", "Integrações"],
-          ["gestao", "Gestão acadêmica"]
+           ["gestao", "Gestão acadêmica"]
         ]
         .map(([key, title]) => `
           <button
