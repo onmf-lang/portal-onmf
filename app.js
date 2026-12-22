@@ -3580,9 +3580,28 @@ document.addEventListener("click", async event => {
 }
 
       if (action === "publish") {
-        alert("A publicação dos comunicados será ativada na próxima etapa.");
-        return;
-      }
+  const confirmed = confirm(
+    "Deseja publicar este comunicado? Ele ficará visível para participantes e instituições."
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("announcements")
+    .update({ is_published: true })
+    .eq("id", noticeAction.dataset.noticeId);
+
+  if (error) {
+    alert("Erro ao publicar comunicado: " + error.message);
+    return;
+  }
+
+  adminAnnouncementsLoaded = false;
+  await loadAdminAnnouncements(true);
+
+  alert("Comunicado publicado com sucesso!");
+  return;
+}
     }
 
     if (noticeType) {
