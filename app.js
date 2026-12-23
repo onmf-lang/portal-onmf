@@ -1728,7 +1728,71 @@ return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class
   </button>
 </div></div>`}
 
+
 function school() {
+  queueMicrotask(() => {
+    const form = document.getElementById("institution-login-form");
+    const message = document.getElementById("institution-login-message");
+
+    if (!form || form.dataset.bound === "true") return;
+
+    form.dataset.bound = "true";
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const email = form.querySelector('[name="email"]').value
+        .trim()
+        .toLowerCase();
+
+      const password = form.querySelector('[name="password"]').value;
+      const button = form.querySelector('button[type="submit"]');
+
+      button.disabled = true;
+      message.textContent = "Verificando acesso...";
+
+      let authenticated = false;
+
+      try {
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        authenticated = true;
+
+        const identity = await loadInstitutionIdentity(data.session);
+
+        institutionSession = identity.session;
+        institutionProfile = identity.profile;
+        institutionMembership = identity.membership;
+        institutionData = identity.institution;
+        institutionAuthMessage = "";
+
+        message.textContent =
+          "Acesso institucional validado com sucesso.";
+
+      } catch (error) {
+        if (authenticated) {
+          await supabaseClient.auth.signOut();
+        }
+
+        institutionSession = null;
+        institutionProfile = null;
+        institutionMembership = null;
+        institutionData = null;
+
+        message.textContent =
+          error.message || "Não foi possível entrar.";
+
+        button.disabled = false;
+      }
+    });
+  });
+
   return `
     <div class="page-head">
       <div>
@@ -1747,29 +1811,22 @@ function school() {
       <form id="institution-login-form">
         <label class="field">
           <span>E-mail cadastrado</span>
-          <input
-            name="email"
-            type="email"
-            required
+          <input name="email" type="email" required
             autocomplete="username"
-            placeholder="professor@escola.edu.br"
-          >
+            placeholder="professor@escola.edu.br">
         </label>
 
         <label class="field">
           <span>Senha</span>
-          <input
-            name="password"
-            type="password"
-            required
+          <input name="password" type="password" required
             autocomplete="current-password"
-            placeholder="Sua senha"
-          >
+            placeholder="Sua senha">
         </label>
 
         <button class="btn" type="submit">Entrar</button>
 
-        <p class="help" id="institution-login-message" aria-live="polite"></p>
+        <p class="help" id="institution-login-message"
+          aria-live="polite"></p>
       </form>
 
       <p class="help">
@@ -1779,6 +1836,7 @@ function school() {
     </div>
   `;
 }
+
 function adminParticipantsContent() {
     if (adminSelectedParticipant) {
     const item = adminSelectedParticipant;
