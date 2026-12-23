@@ -4410,118 +4410,99 @@ if (participantsAction) {
 document.addEventListener("submit", async event => {
 
   // Cadastro e edição de instituições
-  if (event.target.id === "admin-institution-form") {
-    event.preventDefault();
+  
+if (event.target.id === "admin-institution-form") {
+  event.preventDefault();
 
-    if (adminProfile?.account_type !== "admin_general") {
-      return;
+  if (adminProfile?.account_type !== "admin_general") {
+    return;
+  }
+
+  const form = event.target;
+  const button = form.querySelector("button[type='submit']");
+  const message = document.getElementById(
+    "admin-institution-message"
+  );
+
+  const formData = new FormData(form);
+
+  const institutionData = {
+    legal_name: formData.get("legal_name").trim(),
+    display_name: formData.get("display_name").trim() || null,
+    contact_email: formData.get("contact_email").trim(),
+    status: formData.get("status")
+  };
+
+  button.disabled = true;
+  message.textContent = "Salvando instituição...";
+
+  const isNewInstitution = !adminEditingInstitutionId;
+
+  let result;
+
+  if (isNewInstitution) {
+    result = await supabaseClient
+      .from("institutions")
+      .insert(institutionData)
+      .select("id")
+      .single();
+  } else {
+    result = await supabaseClient
+      .from("institutions")
+      .update(institutionData)
+      .eq("id", adminEditingInstitutionId);
+  }
+
+  if (result.error) {
+    message.textContent =
+      result.error.message ||
+      "Não foi possível salvar a instituição.";
+
+    button.disabled = false;
+    return;
+  }
+
+  let inviteSent = false;
+
+  if (isNewInstitution) {
+    message.textContent = "Enviando convite ao professor...";
+
+    const { error: inviteError } =
+      await supabaseClient.functions.invoke(
+        "request-institution-access",
+        {
+          body: {
+            institution_id: result.data.id
+          }
+        }
+      );
+
+    if (inviteError) {
+      console.error("Erro ao enviar convite:", inviteError);
+
+      alert(
+        "Instituição cadastrada, mas o convite não foi enviado. Será necessário reenviar."
+      );
+    } else {
+      inviteSent = true;
     }
+  }
 
-    const form = event.target;
-    const button = form.querySelector("button[type='submit']");
-    const message = document.getElementById(
-      "admin-institution-message"
-    );
+  adminEditingInstitutionId = null;
+  adminInstitutionFormOpen = false;
 
-    const formData = new FormData(form);
+  if (isNewInstitution) {
+    adminInstitutionsMessage = inviteSent
+      ? "Instituição cadastrada e convite enviado ao professor."
+      : "Instituição cadastrada. O envio do convite precisa ser verificado.";
+  } else {
+    adminInstitutionsMessage = "Instituição atualizada com sucesso.";
+  }
 
-    const institutionData = {
-  legal_name: formData.get("legal_name").trim(),
-  display_name: formData.get("display_name").trim() || null,
-  contact_email: formData.get("contact_email").trim(),
-  status: formData.get("status")
-};
-
-    button.disabled = true;
-    message.textContent = "Salvando instituição...";
-
-    
-const isNewInstitution = !adminEditingInstitutionId;
-
-let result;
-
-if (isNewInstitution) {
-  result = await supabaseClient
-    .from("institutions")
-    .insert(institutionData)
-    .select("id")
-    .single();
-} else {
-  result = await supabaseClient
-    .from("institutions")
-    .update(institutionData)
-    .eq("id", adminEditingInstitutionId);
-}
-
-if (result.error) {
-  message.textContent =
-    result.error.message ||
-    "Não foi possível salvar a instituição.";
-
-  button.disabled = false;
+  await loadAdminInstitutions(true);
   return;
 }
 
-if (isNewInstitution) {
-  message.textContent = "Instituição cadastrada. Enviando convite ao professor...";
-
-  const { error: inviteError } =
-    await supabaseClient.functions.invoke(
-      "request-institution-access",
-      {
-        body: {
-          institution_id: result.data.id
-        }
-      }
-    );
-
-  if (inviteError) {
-    console.error("Erro ao enviar convite:", inviteError);
-
-    alert(
-      "A instituição foi cadastrada, mas não foi possível enviar o convite. Será necessário reenviar."
-    );
-  }
-}
-
-adminEditingInstitutionId = null;
-adminInstitutionFormOpen = false;
-adminInstitutionsMessage = isNewInstitution
-  ? "Instituição cadastrada. " +
-    (message.textContent.includes("Enviando convite")
-      ? "Convite solicitado ao professor."
-      : "Verifique o envio do convite.")
-  : "Instituição atualizada com sucesso.";
-
-await loadAdminInstitutions(true);
-return;
-
-      result = await supabaseClient
-        .from("institutions")
-        .update(institutionData)
-        .eq("id", adminEditingInstitutionId);
-    } else {
-      result = await supabaseClient
-        .from("institutions")
-        .insert(institutionData);
-    }
-
-    if (result.error) {
-      message.textContent =
-        result.error.message ||
-        "Não foi possível salvar a instituição.";
-
-      button.disabled = false;
-      return;
-    }
-
-    adminEditingInstitutionId = null;
-    adminInstitutionFormOpen = false;
-    adminInstitutionsMessage = "Instituição salva com sucesso.";
-
-    await loadAdminInstitutions(true);
-    return;
-  }
 // Salvar produtos oficiais
 if (event.target.id === "admin-product-form") {
   event.preventDefault();
