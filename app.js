@@ -114,7 +114,64 @@ if (profileError) {
   adminProfile = profile;
   adminPermissions = permissions;
 }
+async function loadInstitutionIdentity(session) {
+  if (!session?.user?.id) {
+    throw new Error("Sessão institucional inválida.");
+  }
 
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id, display_name, account_type, is_active")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (
+    !profile ||
+    profile.account_type !== "institution" ||
+    profile.is_active !== true
+  ) {
+    throw new Error(
+      "Esta conta não possui autorização para acessar a área institucional."
+    );
+  }
+
+  const { data: membership, error: membershipError } = await supabaseClient
+    .from("institution_members")
+    .select("institution_id, member_role, is_active")
+    .eq("user_id", session.user.id)
+    .eq("is_active", true)
+    .limit(1)
+    .maybeSingle();
+
+  if (membershipError) throw membershipError;
+
+  if (!membership) {
+    throw new Error(
+      "Não foi encontrado um vínculo institucional ativo para esta conta."
+    );
+  }
+
+  const { data: institution, error: institutionError } = await supabaseClient
+    .from("institutions")
+    .select("id, legal_name, display_name, status")
+    .eq("id", membership.institution_id)
+    .maybeSingle();
+
+  if (institutionError) throw institutionError;
+
+  if (!institution || institution.status !== "active") {
+    throw new Error("Esta instituição não está ativa.");
+  }
+
+  return {
+    session,
+    profile,
+    membership,
+    institution
+  };
+}
 
 async function initializeAdminSession() {
   if (adminAuthLoading || adminAuthChecked) return;
