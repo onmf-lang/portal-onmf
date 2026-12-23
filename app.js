@@ -1254,14 +1254,24 @@ if (adminTab === "escolas") {
 <td>${escapeHtml(institution.contact_email || "Não informado")}</td>
 <td>${escapeHtml(institution.status)}</td>
                     <td>
-                      <button
-                        class="btn light small"
-                        data-institution-action="edit"
-                        data-institution-id="${institution.id}"
-                      >
-                        Editar
-                      </button>
-                    </td>
+  <div class="row" style="gap:6px;flex-wrap:wrap">
+    <button
+      class="btn light small"
+      data-institution-action="edit"
+      data-institution-id="${institution.id}"
+    >
+      Editar
+    </button>
+
+    <button
+      class="btn light small"
+      data-institution-action="delete"
+      data-institution-id="${institution.id}"
+    >
+      Excluir
+    </button>
+  </div>
+</td>
                   </tr>
                 `).join("")}
               </table>
