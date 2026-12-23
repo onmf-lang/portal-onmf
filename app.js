@@ -3950,6 +3950,44 @@ if (
     return;
   }
 
+  // Excluir instituição
+  if (action === "delete") {
+    const institutionId =
+      institutionAction.dataset.institutionId;
+
+    const institution = adminInstitutions.find(
+      item => item.id === institutionId
+    );
+
+    if (!institution) {
+      alert("Instituição não encontrada.");
+      return;
+    }
+
+    const confirmed = confirm(
+      `Tem certeza de que deseja excluir a instituição "${institution.display_name || institution.legal_name}"? Esta ação não poderá ser desfeita.`
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+      .from("institutions")
+      .delete()
+      .eq("id", institutionId);
+
+    if (error) {
+      alert("Erro ao excluir instituição: " + error.message);
+      return;
+    }
+
+    adminInstitutionsLoaded = false;
+    await loadAdminInstitutions(true);
+
+    alert("Instituição excluída com sucesso!");
+    render();
+    return;
+  }
+
   // Voltar para a listagem
   if (action === "cancel") {
     adminEditingInstitutionId = null;
