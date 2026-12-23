@@ -1665,7 +1665,58 @@ return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class
     Gerenciar produtos
   </button>
 </div></div>`}
-function school(){return `<div class="page-head"><div><a href="#" class="back" data-view="inicio">← Início</a><p class="eyebrow">ÁREA INSTITUCIONAL</p><h1>Instituição de ensino</h1><p class="muted">Acesso do professor responsável e dos representantes autorizados.</p></div></div><div class="card form"><h2 class="section-title">Acesso da instituição</h2><label class="field"><span>E-mail cadastrado</span><input disabled type="email" placeholder="professor@escola.edu.br"></label><label class="field"><span>Senha</span><input disabled type="password" placeholder="Senha da instituição"></label><button class="btn" disabled>Entrar</button><p class="help">A conta da escola será criada pela administração geral. O professor responsável poderá solicitar ou autorizar acesso ao diretor e a outros representantes.</p></div><div class="card" style="margin-top:16px"><h2 class="section-title">O que haverá no painel institucional</h2><ul class="help"><li>Dados e informações da instituição.</li><li>Cadastro e importação de estudantes em lote.</li><li>Consulta da lista de inscritos e situação das inscrições.</li><li>Gestão dos representantes autorizados.</li><li>Comunicados enviados pela organização.</li></ul></div>`}
+
+function school() {
+  return `
+    <div class="page-head">
+      <div>
+        <a href="#" class="back" data-view="inicio">← Início</a>
+        <p class="eyebrow">ÁREA INSTITUCIONAL</p>
+        <h1>Instituição de ensino</h1>
+        <p class="muted">
+          Acesso do professor responsável e dos representantes autorizados.
+        </p>
+      </div>
+    </div>
+
+    <div class="card form">
+      <h2 class="section-title">Acesso da instituição</h2>
+
+      <form id="institution-login-form">
+        <label class="field">
+          <span>E-mail cadastrado</span>
+          <input
+            name="email"
+            type="email"
+            required
+            autocomplete="username"
+            placeholder="professor@escola.edu.br"
+          >
+        </label>
+
+        <label class="field">
+          <span>Senha</span>
+          <input
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Sua senha"
+          >
+        </label>
+
+        <button class="btn" type="submit">Entrar</button>
+
+        <p class="help" id="institution-login-message" aria-live="polite"></p>
+      </form>
+
+      <p class="help">
+        O acesso é destinado ao professor responsável e aos representantes
+        autorizados pela instituição.
+      </p>
+    </div>
+  `;
+}
 function adminParticipantsContent() {
     if (adminSelectedParticipant) {
     const item = adminSelectedParticipant;
