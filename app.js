@@ -4435,9 +4435,67 @@ document.addEventListener("submit", async event => {
     button.disabled = true;
     message.textContent = "Salvando instituição...";
 
-    let result;
+    
+const isNewInstitution = !adminEditingInstitutionId;
 
-    if (adminEditingInstitutionId) {
+let result;
+
+if (isNewInstitution) {
+  result = await supabaseClient
+    .from("institutions")
+    .insert(institutionData)
+    .select("id")
+    .single();
+} else {
+  result = await supabaseClient
+    .from("institutions")
+    .update(institutionData)
+    .eq("id", adminEditingInstitutionId);
+}
+
+if (result.error) {
+  message.textContent =
+    result.error.message ||
+    "Não foi possível salvar a instituição.";
+
+  button.disabled = false;
+  return;
+}
+
+if (isNewInstitution) {
+  message.textContent = "Instituição cadastrada. Enviando convite ao professor...";
+
+  const { error: inviteError } =
+    await supabaseClient.functions.invoke(
+      "request-institution-access",
+      {
+        body: {
+          institution_id: result.data.id
+        }
+      }
+    );
+
+  if (inviteError) {
+    console.error("Erro ao enviar convite:", inviteError);
+
+    alert(
+      "A instituição foi cadastrada, mas não foi possível enviar o convite. Será necessário reenviar."
+    );
+  }
+}
+
+adminEditingInstitutionId = null;
+adminInstitutionFormOpen = false;
+adminInstitutionsMessage = isNewInstitution
+  ? "Instituição cadastrada. " +
+    (message.textContent.includes("Enviando convite")
+      ? "Convite solicitado ao professor."
+      : "Verifique o envio do convite.")
+  : "Instituição atualizada com sucesso.";
+
+await loadAdminInstitutions(true);
+return;
+
       result = await supabaseClient
         .from("institutions")
         .update(institutionData)
