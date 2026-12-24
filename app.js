@@ -4771,7 +4771,14 @@ if (event.target.id === "admin-institution-form") {
 
   if (isNewInstitution) {
     message.textContent = "Enviando convite ao professor...";
+const { data: authData } =
+  await supabaseClient.auth.getSession();
 
+console.log(
+  "Sessão antes do convite:",
+  authData.session?.user?.id,
+  authData.session?.user?.email
+);
     const { error: inviteError } =
       await supabaseClient.functions.invoke(
         "request-institution-access",
