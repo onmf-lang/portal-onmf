@@ -3708,19 +3708,153 @@ function passwordRecoveryScreen() {
 
 
 
+
 function render(){
-  const params = new URLSearchParams(window.location.search);
-  const isConfirmation = window.location.pathname === "/confirmar-acesso";
+  const isConfirmation =
+    window.location.pathname === "/confirmar-acesso";
+
+  const isInstitutionConfirmation =
+    window.location.pathname === "/confirmar-acesso-institucional";
 
   app.innerHTML = passwordRecoveryMode
     ? passwordRecoveryScreen()
     : isConfirmation
     ? confirmAccess()
+    : isInstitutionConfirmation
+    ? confirmInstitutionAccess()
     : view === "inicio" ? home()
     : view === "administracao" ? admin()
     : view === "instituicao" ? school()
     : view === "participante" ? participant()
     : login("");
+}
+function confirmInstitutionAccess() {
+  queueMicrotask(() => {
+    const form = document.getElementById("institution-confirmation-form");
+    if (!form || form.dataset.bound === "true") return;
+
+    form.dataset.bound = "true";
+
+    const message = document.getElementById("institution-confirmation-message");
+    const button = form.querySelector('button[type="submit"]');
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const password = document.getElementById("institution-new-password").value;
+      const confirmation = document.getElementById("institution-confirm-password").value;
+
+      if (password !== confirmation) {
+        message.textContent = "As senhas não coincidem.";
+        return;
+      }
+
+      if (password.length < 12) {
+        message.textContent = "A senha precisa ter pelo menos 12 caracteres.";
+        return;
+      }
+
+      const token = new URLSearchParams(
+        window.location.hash.substring(1)
+      ).get("token");
+
+      if (!token) {
+        message.textContent = "Link de ativação inválido ou incompleto.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Ativando seu acesso institucional...";
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL + "/functions/v1/confirm-institution-access",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_PUBLISHABLE_KEY
+            },
+            body: JSON.stringify({
+              token: token,
+              password: password
+            })
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(
+            result.error || "Não foi possível ativar seu acesso."
+          );
+        }
+
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname
+        );
+
+        form.hidden = true;
+        message.textContent =
+          "Acesso institucional ativado com sucesso! Agora você pode entrar na área da instituição usando seu e-mail e a senha criada.";
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Não foi possível concluir a ativação.";
+        button.disabled = false;
+      }
+    });
+  });
+
+  return `
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">PORTAL ONMF 2027</p>
+        <h1>Ativar acesso institucional</h1>
+        <p class="muted">Crie uma senha para acessar a área da sua instituição.</p>
+      </div>
+    </div>
+
+    <div class="card form">
+      <p id="institution-confirmation-message">
+        Defina sua senha para concluir a ativação.
+      </p>
+
+      <form id="institution-confirmation-form">
+        <label class="field">
+          <span>Nova senha</span>
+          <input
+            id="institution-new-password"
+            type="password"
+            minlength="12"
+            autocomplete="new-password"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span>Confirme sua senha</span>
+          <input
+            id="institution-confirm-password"
+            type="password"
+            minlength="12"
+            autocomplete="new-password"
+            required
+          >
+        </label>
+
+        <p class="help">
+          Utilize pelo menos 12 caracteres.
+        </p>
+
+        <button class="btn" type="submit">
+          Ativar meu acesso
+        </button>
+      </form>
+    </div>
+  `;
 }
 
 // Pesquisa de participantes
