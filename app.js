@@ -3755,7 +3755,7 @@ function render(){
     ? confirmInstitutionAccess()
     : view === "inicio" ? home()
     : view === "administracao" ? admin()
-    :: view === "instituicao"
+    : view === "instituicao"
     ? institutionSession
       ? institutionDashboard()
       : school()
