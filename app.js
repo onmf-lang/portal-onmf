@@ -3755,7 +3755,10 @@ function render(){
     ? confirmInstitutionAccess()
     : view === "inicio" ? home()
     : view === "administracao" ? admin()
-    : view === "instituicao" ? school()
+    :: view === "instituicao"
+    ? institutionSession
+      ? institutionDashboard()
+      : school()
     : view === "participante" ? participant()
     : login("");
 }
