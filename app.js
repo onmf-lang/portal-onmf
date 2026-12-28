@@ -1774,7 +1774,8 @@ function school() {
 
         message.textContent =
           "Acesso institucional validado com sucesso.";
-
+render();
+        
       } catch (error) {
         if (authenticated) {
           await supabaseClient.auth.signOut();
