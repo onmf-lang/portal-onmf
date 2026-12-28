@@ -3707,9 +3707,39 @@ function passwordRecoveryScreen() {
   `;
 }
 
+function institutionDashboard() {
+  const institutionName =
+    institutionData?.display_name ||
+    institutionData?.legal_name ||
+    "Instituição de ensino";
 
+  const role = {
+    professor_responsavel: "Professor responsável",
+    diretor: "Diretor",
+    representante: "Representante"
+  }[institutionMembership?.member_role] || "Representante";
 
+  return `
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">ÁREA INSTITUCIONAL</p>
+        <h1>Bem-vindo ao Portal ONMF 2027!</h1>
+        <p class="muted">
+          Painel da instituição de ensino.
+        </p>
+      </div>
+    </div>
 
+    <div class="card">
+      <p class="eyebrow">INSTITUIÇÃO CADASTRADA</p>
+      <h2 class="section-title">${institutionName}</h2>
+      <p class="muted">${role}</p>
+      <p class="help">
+        Seu acesso institucional está ativo.
+      </p>
+    </div>
+  `;
+}
 function render(){
   const isConfirmation =
     window.location.pathname === "/confirmar-acesso";
