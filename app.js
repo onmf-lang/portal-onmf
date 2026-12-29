@@ -3714,7 +3714,37 @@ function passwordRecoveryScreen() {
     </div>
   `;
 }
+async function loadInstitutionStudents(force = false) {
+  if (!institutionSession || !institutionData?.id) return;
 
+  if (institutionStudentsLoading) return;
+  if (institutionStudentsLoaded && !force) return;
+
+  institutionStudentsLoading = true;
+  institutionStudentsMessage = "";
+
+  const { data, error } = await supabaseClient
+    .from("institution_students")
+    .select("*")
+    .eq("institution_id", institutionData.id)
+    .order("created_at", { ascending: false });
+
+  institutionStudentsLoading = false;
+
+  if (error) {
+    institutionStudentsMessage =
+      error.message || "Não foi possível carregar os estudantes.";
+
+    institutionStudentsLoaded = false;
+    render();
+    return;
+  }
+
+  institutionStudents = data || [];
+  institutionStudentsLoaded = true;
+
+  render();
+}
 function institutionDashboard() {
   const institutionName =
     institutionData?.display_name ||
