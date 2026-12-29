@@ -15,6 +15,13 @@ let institutionMembership = null;
 let institutionData = null;
 let institutionAuthMessage = "";
 let institutionActiveTab = "inicio";
+let institutionStudents = [];
+let institutionStudentsLoaded = false;
+let institutionStudentsLoading = false;
+let institutionStudentsMessage = "";
+
+let institutionStudentFormOpen = false;
+let institutionEditingStudentId = null;
 let adminUsers = [];
 let adminUsersLoading = false;
 let adminUsersLoaded = false;
