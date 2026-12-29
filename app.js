@@ -4805,7 +4805,7 @@ if (participantsAction) {
     return;
   }
 }
-  // Navegação da área institucional
+// Navegação da área institucional
 const institutionTabButton =
   event.target.closest("[data-institution-tab]");
 
@@ -4816,6 +4816,11 @@ if (
 ) {
   institutionActiveTab =
     institutionTabButton.dataset.institutionTab;
+
+  if (institutionActiveTab === "estudantes") {
+    await loadInstitutionStudents();
+    return;
+  }
 
   render();
   return;
