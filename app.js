@@ -14,6 +14,7 @@ let institutionProfile = null;
 let institutionMembership = null;
 let institutionData = null;
 let institutionAuthMessage = "";
+let institutionActiveTab = "inicio";
 let adminUsers = [];
 let adminUsersLoading = false;
 let adminUsersLoaded = false;
