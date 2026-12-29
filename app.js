@@ -3746,11 +3746,13 @@ async function loadInstitutionStudents(force = false) {
   render();
 }
 document.addEventListener("submit", async event => {
-  const form = event.target.closest("#institution-student-form");
-
-  if (!form) return;
+  if (event.target.id !== "institution-student-form") return;
 
   event.preventDefault();
+  event.stopPropagation();
+
+  const form = event.target;
+  const submitButton = form.querySelector('button[type="submit"]');
 
   if (!institutionSession || !institutionData?.id) {
     institutionStudentsMessage = "Sessão institucional inválida. Entre novamente.";
@@ -3787,32 +3789,29 @@ document.addEventListener("submit", async event => {
     return;
   }
 
-  const submitButton = form.querySelector('button[type="submit"]');
-
   submitButton.disabled = true;
   submitButton.textContent = "Salvando...";
 
-  const { error } = await supabaseClient
-    .from("institution_students")
-    .insert({
-      institution_id: institutionData.id,
-      full_name: fullName,
-      school_year: schoolYear,
-      level: level
-    });
+  try {
+    const { error } = await supabaseClient
+      .from("institution_students")
+      .insert({
+        institution_id: institutionData.id,
+        full_name: fullName,
+        school_year: schoolYear,
+        level: level
+      });
 
-  if (error) {
+    if (error) throw error;
+
+    institutionStudentFormOpen = false;
+    institutionStudentsMessage = "Estudante cadastrado com sucesso!";
+
+    await loadInstitutionStudents(true);
+  } catch (error) {
     institutionStudentsMessage =
       error.message || "Não foi possível cadastrar o estudante.";
-
-    render();
-    return;
   }
-
-  institutionStudentFormOpen = false;
-  institutionStudentsMessage = "Estudante cadastrado com sucesso!";
-
-  await loadInstitutionStudents(true);
 
   render();
 });
