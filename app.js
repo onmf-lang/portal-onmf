@@ -3986,7 +3986,7 @@ ${
   institutionStudentFormOpen ? `
 <form id="institution-student-form" class="institution-student-form">
   <div class="institution-student-form__heading">
-    <h3>Cadastrar estudante</h3>
+    <h3>${editingStudent ? "Editar estudante" : "Cadastrar estudante"}</h3>
     <p>Preencha os dados abaixo para adicionar o estudante à sua instituição.</p>
   </div>
 
@@ -3996,11 +3996,13 @@ ${
         Nome completo do estudante *
       </label>
       <input
-        id="institution-student-full-name"
-        type="text"
-        name="full_name"
-        placeholder="Digite o nome completo"
-        required
+  id="institution-student-full-name"
+  type="text"
+  name="full_name"
+  placeholder="Digite o nome completo"
+  value="${editingStudent?.full_name || ""}"
+  required
+>
       >
     </div>
 
