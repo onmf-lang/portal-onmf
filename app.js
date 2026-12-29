@@ -3820,8 +3820,14 @@ const { error } = await query;
 
 if (error) throw error;
 
-    institutionStudentFormOpen = false;
-    institutionStudentsMessage = "Estudante cadastrado com sucesso!";
+    const wasEditing = Boolean(institutionEditingStudentId);
+
+institutionStudentFormOpen = false;
+institutionEditingStudentId = null;
+
+institutionStudentsMessage = wasEditing
+  ? "Estudante atualizado com sucesso!"
+  : "Estudante cadastrado com sucesso!";
 
     await loadInstitutionStudents(true);
   } catch (error) {
