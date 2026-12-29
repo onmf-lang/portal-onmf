@@ -3826,7 +3826,9 @@ function institutionDashboard() {
     diretor: "Diretor",
     representante: "Representante"
   }[institutionMembership?.member_role] || "Representante";
-
+  const editingStudent = institutionStudents.find(
+    student => student.id === institutionEditingStudentId
+  );
   const tabs = [
     { id: "inicio", icon: "⌂", label: "Início" },
     { id: "estudantes", icon: "♙", label: "Estudantes" },
