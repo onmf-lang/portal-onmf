@@ -4033,7 +4033,6 @@ ${
   <option value="N3" ${editingStudent?.level === "N3" ? "selected" : ""}>N3</option>
 </select>
     </div>
-
     <div class="institution-student-actions">
       <button type="submit" class="btn">
         Salvar estudante
@@ -4041,8 +4040,7 @@ ${
     </div>
   </div>
 </form>
-  ` : ""
-}
+
 <button
   type="button"
   class="btn btn-secondary"
@@ -4051,6 +4049,9 @@ ${
 >
   Editar
 </button>
+  ` : ""
+}
+
           <p class="muted">
             Cadastre, consulte e gerencie os estudantes da sua instituição.
           </p>
