@@ -4011,15 +4011,15 @@ ${
         Ano escolar em 2027 *
       </label>
       <select id="institution-student-school-year" name="school_year" required>
-        <option value="">Selecione o ano escolar</option>
-        <option value="6º ano do Ensino Fundamental">6º ano do Ensino Fundamental</option>
-        <option value="7º ano do Ensino Fundamental">7º ano do Ensino Fundamental</option>
-        <option value="8º ano do Ensino Fundamental">8º ano do Ensino Fundamental</option>
-        <option value="9º ano do Ensino Fundamental">9º ano do Ensino Fundamental</option>
-        <option value="1ª série do Ensino Médio">1ª série do Ensino Médio</option>
-        <option value="2ª série do Ensino Médio">2ª série do Ensino Médio</option>
-        <option value="3ª série do Ensino Médio">3ª série do Ensino Médio</option>
-      </select>
+  <option value="">Selecione o ano escolar</option>
+  <option value="6º ano do Ensino Fundamental" ${editingStudent?.school_year === "6º ano do Ensino Fundamental" ? "selected" : ""}>6º ano do Ensino Fundamental</option>
+  <option value="7º ano do Ensino Fundamental" ${editingStudent?.school_year === "7º ano do Ensino Fundamental" ? "selected" : ""}>7º ano do Ensino Fundamental</option>
+  <option value="8º ano do Ensino Fundamental" ${editingStudent?.school_year === "8º ano do Ensino Fundamental" ? "selected" : ""}>8º ano do Ensino Fundamental</option>
+  <option value="9º ano do Ensino Fundamental" ${editingStudent?.school_year === "9º ano do Ensino Fundamental" ? "selected" : ""}>9º ano do Ensino Fundamental</option>
+  <option value="1ª série do Ensino Médio" ${editingStudent?.school_year === "1ª série do Ensino Médio" ? "selected" : ""}>1ª série do Ensino Médio</option>
+  <option value="2ª série do Ensino Médio" ${editingStudent?.school_year === "2ª série do Ensino Médio" ? "selected" : ""}>2ª série do Ensino Médio</option>
+  <option value="3ª série do Ensino Médio" ${editingStudent?.school_year === "3ª série do Ensino Médio" ? "selected" : ""}>3ª série do Ensino Médio</option>
+</select>
     </div>
 
     <div class="institution-student-field">
@@ -4027,13 +4027,20 @@ ${
         Nível ONMF em 2027 *
       </label>
       <select id="institution-student-level" name="level" required>
-        <option value="">Selecione o nível</option>
-        <option value="N1">N1</option>
-        <option value="N2">N2</option>
-        <option value="N3">N3</option>
-      </select>
+  <option value="">Selecione o nível</option>
+  <option value="N1" ${editingStudent?.level === "N1" ? "selected" : ""}>N1</option>
+  <option value="N2" ${editingStudent?.level === "N2" ? "selected" : ""}>N2</option>
+  <option value="N3" ${editingStudent?.level === "N3" ? "selected" : ""}>N3</option>
+</select>
     </div>
-
+<button
+  type="button"
+  class="btn btn-secondary"
+  data-institution-student-action="edit"
+  data-student-id="${student.id}"
+>
+  Editar
+</button>
     <div class="institution-student-actions">
       <button type="submit" class="btn">
         Salvar estudante
