@@ -3745,6 +3745,7 @@ async function loadInstitutionStudents(force = false) {
 
   render();
 }
+
 function institutionDashboard() {
   const institutionName =
     institutionData?.display_name ||
@@ -3792,50 +3793,50 @@ function institutionDashboard() {
       `).join("")}
     </div>
 
-        <div class="card" style="margin-top:20px">
+    <div class="card" style="margin-top:20px">
       ${
-       institutionActiveTab === "inicio" ? `
-  <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
-  <p class="muted">
-    Acompanhe e gerencie a participação da sua instituição na olimpíada.
-  </p>
-: institutionActiveTab === "estudantes" ? `
-  <h2 class="section-title">Estudantes</h2>
-  <p class="muted">
-    Cadastre, consulte e gerencie os estudantes da sua instituição.
-  </p>
+        institutionActiveTab === "inicio" ? `
+          <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
+          <p class="muted">
+            Acompanhe e gerencie a participação da sua instituição na olimpíada.
+          </p>
+        ` : institutionActiveTab === "estudantes" ? `
+          <h2 class="section-title">Estudantes</h2>
+          <p class="muted">
+            Cadastre, consulte e gerencie os estudantes da sua instituição.
+          </p>
 
-  ${
-    institutionStudentsLoading ? `
-      <p class="muted">Carregando estudantes...</p>
-    ` : institutionStudentsMessage ? `
-      <p class="muted">${institutionStudentsMessage}</p>
-    ` : institutionStudents.length === 0 ? `
-      <p class="muted">
-        Ainda não há estudantes cadastrados nesta instituição.
-      </p>
-    ` : `
-      <p class="muted">
-        Total de estudantes: ${institutionStudents.length}
-      </p>
-      <div class="list">
-        ${institutionStudents.map(student => `
-          <div class="card">
-            <strong>${student.full_name}</strong>
-            <p class="muted">
-              ${student.school_year || "Ano escolar não informado"} ·
-              ${student.level || "Nível não informado"}
-            </p>
-          </div>
-        `).join("")}
-      </div>
-    `
-  }
-` : institutionActiveTab === "inscricoes" ? `
-  <h2 class="section-title">Inscrições</h2>
-  <p class="muted">
-    Acompanhe a situação das inscrições dos estudantes da sua instituição.
-  </p>
+          ${
+            institutionStudentsLoading ? `
+              <p class="muted">Carregando estudantes...</p>
+            ` : institutionStudentsMessage ? `
+              <p class="muted">${institutionStudentsMessage}</p>
+            ` : institutionStudents.length === 0 ? `
+              <p class="muted">
+                Ainda não há estudantes cadastrados nesta instituição.
+              </p>
+            ` : `
+              <p class="muted">
+                Total de estudantes: ${institutionStudents.length}
+              </p>
+              <div class="list">
+                ${institutionStudents.map(student => `
+                  <div class="card">
+                    <strong>${student.full_name}</strong>
+                    <p class="muted">
+                      ${student.school_year || "Ano escolar não informado"} ·
+                      ${student.level || "Nível não informado"}
+                    </p>
+                  </div>
+                `).join("")}
+              </div>
+            `
+          }
+        ` : institutionActiveTab === "inscricoes" ? `
+          <h2 class="section-title">Inscrições</h2>
+          <p class="muted">
+            Acompanhe a situação das inscrições dos estudantes da sua instituição.
+          </p>
         ` : institutionActiveTab === "resultados" ? `
           <h2 class="section-title">Resultados</h2>
           <p class="muted">
@@ -3859,6 +3860,7 @@ function institutionDashboard() {
     </div>
   `;
 }
+
 function render(){
   const isConfirmation =
     window.location.pathname === "/confirmar-acesso";
