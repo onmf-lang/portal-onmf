@@ -3799,12 +3799,7 @@ function institutionDashboard() {
           <p class="muted">
             Acompanhe e gerencie a participação da sua instituição na olimpíada.
           </p>
-        ` : institutionActiveTab === "estudantes" ? `
-          <h2 class="section-title">Estudantes</h2>
-          <p class="muted">
-            Cadastre, consulte e gerencie os estudantes inscritos pela instituição.
-          </p>
-       institutionActiveTab === "estudantes" ? `
+               institutionActiveTab === "estudantes" ? `
   <h2 class="section-title">Estudantes</h2>
   <p class="muted">
     Cadastre, consulte e gerencie os estudantes da sua instituição.
