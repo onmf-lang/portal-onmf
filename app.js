@@ -4085,13 +4085,23 @@ ${
               </p>
               <div class="list">
                 ${institutionStudents.map(student => `
-                  <div class="card">
-                    <strong>${student.full_name}</strong>
-                    <p class="muted">
-                      ${student.school_year || "Ano escolar não informado"} ·
-                      ${student.level || "Nível não informado"}
-                    </p>
-                  </div>
+                 <div class="card">
+  <strong>${student.full_name}</strong>
+  <p class="muted">
+    ${student.school_year || "Ano escolar não informado"} ·
+    ${student.level || "Nível não informado"}
+  </p>
+
+  <button
+    type="button"
+    class="btn btn-secondary"
+    data-institution-student-action="edit"
+    data-student-id="${student.id}"
+    style="margin-top: 10px;"
+  >
+    Editar
+  </button>
+</div>
                 `).join("")}
               </div>
             `
