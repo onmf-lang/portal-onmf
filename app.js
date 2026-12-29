@@ -3720,23 +3720,46 @@ function institutionDashboard() {
     representante: "Representante"
   }[institutionMembership?.member_role] || "Representante";
 
+  const tabs = [
+    { id: "inicio", icon: "⌂", label: "Início" },
+    { id: "estudantes", icon: "♙", label: "Estudantes" },
+    { id: "inscricoes", icon: "▤", label: "Inscrições" },
+    { id: "resultados", icon: "🏆", label: "Resultados" },
+    { id: "instituicao", icon: "▣", label: "Minha instituição" },
+    { id: "prova", icon: "✎", label: "Prova" }
+  ];
+
   return `
     <div class="page-head">
       <div>
-        <p class="eyebrow">ÁREA INSTITUCIONAL</p>
-        <h1>Bem-vindo ao Portal ONMF 2027!</h1>
-        <p class="muted">
-          Painel da instituição de ensino.
-        </p>
+        <p class="eyebrow">PORTAL ONMF 2027</p>
+        <h1>Área institucional</h1>
+        <p class="muted">${institutionName}</p>
       </div>
     </div>
 
     <div class="card">
-      <p class="eyebrow">INSTITUIÇÃO CADASTRADA</p>
+      <p class="eyebrow">ACESSO INSTITUCIONAL</p>
       <h2 class="section-title">${institutionName}</h2>
       <p class="muted">${role}</p>
-      <p class="help">
-        Seu acesso institucional está ativo.
+    </div>
+
+    <div class="institution-navigation">
+      ${tabs.map(tab => `
+        <button
+          type="button"
+          class="btn ${institutionActiveTab === tab.id ? "" : "btn-secondary"}"
+          data-institution-tab="${tab.id}">
+          ${tab.icon} ${tab.label}
+        </button>
+      `).join("")}
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
+      <p class="muted">
+        Selecione uma das áreas acima para acessar as funcionalidades
+        da sua instituição.
       </p>
     </div>
   `;
