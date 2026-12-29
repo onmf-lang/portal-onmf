@@ -3768,6 +3768,65 @@ function institutionDashboard() {
   ];
 
   return `
+    <style>
+      #institution-student-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 22px;
+        padding: 22px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-sizing: border-box;
+      }
+
+      #institution-student-form label {
+        display: block;
+        grid-column: 1 / -1;
+        font-weight: 600;
+        color: #243247;
+        margin-bottom: -8px;
+      }
+
+      #institution-student-form input,
+      #institution-student-form select {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #fff;
+        font-size: 15px;
+      }
+
+      #institution-student-form input {
+        grid-column: 1 / -1;
+      }
+
+      #institution-student-form select {
+        grid-column: span 1;
+      }
+
+      #institution-student-form button {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin-top: 6px;
+      }
+
+      @media (max-width: 600px) {
+        #institution-student-form {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+
+        #institution-student-form select {
+          grid-column: 1;
+        }
+      }
+    </style>
+
     <div class="page-head">
       <div>
         <p class="eyebrow">PORTAL ONMF 2027</p>
