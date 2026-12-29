@@ -4063,6 +4063,8 @@ ${
   </div>
 </form>
 
+  ` : ""
+}
 <button
   type="button"
   class="btn btn-secondary"
@@ -4071,9 +4073,6 @@ ${
 >
   Editar
 </button>
-  ` : ""
-}
-
           <p class="muted">
             Cadastre, consulte e gerencie os estudantes da sua instituição.
           </p>
