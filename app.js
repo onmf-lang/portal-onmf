@@ -5117,6 +5117,29 @@ if (
   render();
   return;
 }
+  const editInstitutionStudentButton =
+  event.target.closest('[data-institution-student-action="edit"]');
+
+if (
+  editInstitutionStudentButton &&
+  view === "instituicao" &&
+  institutionSession
+) {
+  const studentId = editInstitutionStudentButton.dataset.studentId;
+
+  const student = institutionStudents.find(
+    item => item.id === studentId
+  );
+
+  if (!student) return;
+
+  institutionEditingStudentId = student.id;
+  institutionStudentFormOpen = true;
+  institutionActiveTab = "estudantes";
+
+  render();
+  return;
+}
   // Navegação geral
   const viewButton = event.target.closest("[data-view]");
 
