@@ -4737,6 +4737,21 @@ if (participantsAction) {
     return;
   }
 }
+  // Navegação da área institucional
+const institutionTabButton =
+  event.target.closest("[data-institution-tab]");
+
+if (
+  institutionTabButton &&
+  view === "instituicao" &&
+  institutionSession
+) {
+  institutionActiveTab =
+    institutionTabButton.dataset.institutionTab;
+
+  render();
+  return;
+}
   // Navegação geral
   const viewButton = event.target.closest("[data-view]");
 
