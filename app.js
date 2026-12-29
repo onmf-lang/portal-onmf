@@ -4102,6 +4102,15 @@ ${
     Editar
   </button>
 </div>
+<button
+  type="button"
+  class="btn btn-secondary"
+  data-institution-student-action="delete"
+  data-student-id="${student.id}"
+  style="margin-top: 10px;"
+>
+  Excluir
+</button>
                 `).join("")}
               </div>
             `
