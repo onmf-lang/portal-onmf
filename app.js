@@ -4038,31 +4038,6 @@ ${
     </div>
   </div>
 </form>
-
-      <label>Ano escolar em 2027 *</label>
-      <select name="school_year" required>
-        <option value="">Selecione o ano escolar</option>
-        <option value="6º ano do Ensino Fundamental">6º ano do Ensino Fundamental</option>
-        <option value="7º ano do Ensino Fundamental">7º ano do Ensino Fundamental</option>
-        <option value="8º ano do Ensino Fundamental">8º ano do Ensino Fundamental</option>
-        <option value="9º ano do Ensino Fundamental">9º ano do Ensino Fundamental</option>
-        <option value="1ª série do Ensino Médio">1ª série do Ensino Médio</option>
-        <option value="2ª série do Ensino Médio">2ª série do Ensino Médio</option>
-        <option value="3ª série do Ensino Médio">3ª série do Ensino Médio</option>
-      </select>
-
-      <label>Nível ONMF em 2027 *</label>
-      <select name="level" required>
-        <option value="">Selecione o nível</option>
-        <option value="N1">N1</option>
-        <option value="N2">N2</option>
-        <option value="N3">N3</option>
-      </select>
-
-      <button type="submit" class="btn">
-        Salvar estudante
-      </button>
-    </form>
   ` : ""
 }
           <p class="muted">
