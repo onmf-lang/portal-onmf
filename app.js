@@ -3755,12 +3755,43 @@ function institutionDashboard() {
       `).join("")}
     </div>
 
-    <div class="card" style="margin-top:20px">
-      <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
-      <p class="muted">
-        Selecione uma das áreas acima para acessar as funcionalidades
-        da sua instituição.
-      </p>
+        <div class="card" style="margin-top:20px">
+      ${
+        institutionActiveTab === "inicio" ? `
+          <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
+          <p class="muted">
+            Acompanhe e gerencie a participação da sua instituição na olimpíada.
+          </p>
+        ` : institutionActiveTab === "estudantes" ? `
+          <h2 class="section-title">Estudantes</h2>
+          <p class="muted">
+            Cadastre, consulte e gerencie os estudantes inscritos pela instituição.
+          </p>
+        ` : institutionActiveTab === "inscricoes" ? `
+          <h2 class="section-title">Inscrições</h2>
+          <p class="muted">
+            Acompanhe a situação das inscrições dos estudantes da sua instituição.
+          </p>
+        ` : institutionActiveTab === "resultados" ? `
+          <h2 class="section-title">Resultados</h2>
+          <p class="muted">
+            Consulte pontuações, classificações e informações sobre premiações.
+          </p>
+        ` : institutionActiveTab === "instituicao" ? `
+          <h2 class="section-title">Minha instituição</h2>
+          <p class="muted">
+            Consulte os dados da instituição, do professor responsável e dos representantes autorizados.
+          </p>
+        ` : institutionActiveTab === "prova" ? `
+          <h2 class="section-title">Prova</h2>
+          <p class="muted">
+            Acesse futuramente os materiais oficiais e as orientações para aplicação da prova.
+          </p>
+        ` : `
+          <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
+          <p class="muted">Selecione uma área do painel.</p>
+        `
+      }
     </div>
   `;
 }
