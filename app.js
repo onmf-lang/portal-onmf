@@ -5173,6 +5173,56 @@ if (
   render();
   return;
 }
+  // Excluir estudante da instituição
+const deleteInstitutionStudentButton =
+  event.target.closest('[data-institution-student-action="delete"]');
+
+if (
+  deleteInstitutionStudentButton &&
+  view === "instituicao" &&
+  institutionSession &&
+  institutionData?.id
+) {
+  const studentId = deleteInstitutionStudentButton.dataset.studentId;
+
+  const student = institutionStudents.find(
+    item => item.id === studentId
+  );
+
+  if (!student) {
+    alert("Estudante não encontrado.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Tem certeza de que deseja excluir o estudante "${student.full_name}"? Esta ação não poderá ser desfeita.`
+  );
+
+  if (!confirmed) return;
+
+  deleteInstitutionStudentButton.disabled = true;
+  deleteInstitutionStudentButton.textContent = "Excluindo...";
+
+  const { error } = await supabaseClient
+    .from("institution_students")
+    .delete()
+    .eq("id", studentId)
+    .eq("institution_id", institutionData.id);
+
+  if (error) {
+    alert("Não foi possível excluir o estudante: " + error.message);
+    deleteInstitutionStudentButton.disabled = false;
+    deleteInstitutionStudentButton.textContent = "Excluir";
+    return;
+  }
+
+  institutionEditingStudentId = null;
+  institutionStudentFormOpen = false;
+  institutionStudentsMessage = "Estudante excluído com sucesso!";
+
+  await loadInstitutionStudents(true);
+  return;
+}
   // Navegação geral
   const viewButton = event.target.closest("[data-view]");
 
