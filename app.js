@@ -4056,15 +4056,7 @@ ${
 </select>
     </div>
     <div class="institution-student-actions">
-    <button
-  type="button"
-  class="btn btn-secondary"
-  data-institution-student-action="edit"
-  data-student-id="${student.id}"
->
-  Editar
-</button>
-      <button type="submit" class="btn">
+          <button type="submit" class="btn">
         Salvar estudante
       </button>
     </div>
