@@ -3770,61 +3770,105 @@ function institutionDashboard() {
   return `
     <style>
       #institution-student-form {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-        margin-top: 22px;
-        padding: 22px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        box-sizing: border-box;
-      }
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  padding: 24px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
 
-      #institution-student-form label {
-        display: block;
-        grid-column: 1 / -1;
-        font-weight: 600;
-        color: #243247;
-        margin-bottom: -8px;
-      }
+#institution-student-form .institution-student-form__heading {
+  margin-bottom: 22px;
+}
 
-      #institution-student-form input,
-      #institution-student-form select {
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        padding: 13px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 9px;
-        background: #fff;
-        font-size: 15px;
-      }
+#institution-student-form h3 {
+  margin: 0 0 7px;
+  color: #1e293b;
+  font-size: 19px;
+}
 
-      #institution-student-form input {
-        grid-column: 1 / -1;
-      }
+#institution-student-form p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
 
-      #institution-student-form select {
-        grid-column: span 1;
-      }
+#institution-student-form .institution-student-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
 
-      #institution-student-form button {
-        grid-column: 1 / -1;
-        width: 100%;
-        margin-top: 6px;
-      }
+#institution-student-form .institution-student-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
 
-      @media (max-width: 600px) {
-        #institution-student-form {
-          grid-template-columns: 1fr;
-          padding: 16px;
-        }
+#institution-student-form .institution-student-field--full {
+  grid-column: 1 / -1;
+}
 
-        #institution-student-form select {
-          grid-column: 1;
-        }
-      }
+#institution-student-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+#institution-student-form input,
+#institution-student-form select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 15px;
+  outline: none;
+}
+
+#institution-student-form input:focus,
+#institution-student-form select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+#institution-student-form .institution-student-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+#institution-student-form .institution-student-actions button {
+  min-width: 180px;
+}
+
+@media (max-width: 600px) {
+  #institution-student-form {
+    padding: 17px;
+  }
+
+  #institution-student-form .institution-student-fields {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  #institution-student-form .institution-student-field--full {
+    grid-column: auto;
+  }
+
+  #institution-student-form .institution-student-actions button {
+    width: 100%;
+  }
+}
     </style>
 
     <div class="page-head">
