@@ -3793,16 +3793,32 @@ document.addEventListener("submit", async event => {
   submitButton.textContent = "Salvando...";
 
   try {
-    const { error } = await supabaseClient
-      .from("institution_students")
-      .insert({
-        institution_id: institutionData.id,
-        full_name: fullName,
-        school_year: schoolYear,
-        level: level
-      });
+    let query;
 
-    if (error) throw error;
+if (institutionEditingStudentId) {
+  query = supabaseClient
+    .from("institution_students")
+    .update({
+      full_name: fullName,
+      school_year: schoolYear,
+      level: level
+    })
+    .eq("id", institutionEditingStudentId)
+    .eq("institution_id", institutionData.id);
+} else {
+  query = supabaseClient
+    .from("institution_students")
+    .insert({
+      institution_id: institutionData.id,
+      full_name: fullName,
+      school_year: schoolYear,
+      level: level
+    });
+}
+
+const { error } = await query;
+
+if (error) throw error;
 
     institutionStudentFormOpen = false;
     institutionStudentsMessage = "Estudante cadastrado com sucesso!";
