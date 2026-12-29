@@ -3745,7 +3745,77 @@ async function loadInstitutionStudents(force = false) {
 
   render();
 }
+document.addEventListener("submit", async event => {
+  const form = event.target.closest("#institution-student-form");
 
+  if (!form) return;
+
+  event.preventDefault();
+
+  if (!institutionSession || !institutionData?.id) {
+    institutionStudentsMessage = "Sessão institucional inválida. Entre novamente.";
+    render();
+    return;
+  }
+
+  const formData = new FormData(form);
+
+  const fullName = String(formData.get("full_name") || "").trim();
+  const schoolYear = String(formData.get("school_year") || "");
+  const level = String(formData.get("level") || "");
+
+  const validLevels = {
+    "6º ano do Ensino Fundamental": "N1",
+    "7º ano do Ensino Fundamental": "N1",
+    "8º ano do Ensino Fundamental": "N2",
+    "9º ano do Ensino Fundamental": "N2",
+    "1ª série do Ensino Médio": "N3",
+    "2ª série do Ensino Médio": "N3",
+    "3ª série do Ensino Médio": "N3"
+  };
+
+  if (!fullName || !schoolYear || !level) {
+    institutionStudentsMessage = "Preencha todos os campos obrigatórios.";
+    render();
+    return;
+  }
+
+  if (validLevels[schoolYear] !== level) {
+    institutionStudentsMessage =
+      "O nível ONMF selecionado não corresponde ao ano escolar informado.";
+    render();
+    return;
+  }
+
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Salvando...";
+
+  const { error } = await supabaseClient
+    .from("institution_students")
+    .insert({
+      institution_id: institutionData.id,
+      full_name: fullName,
+      school_year: schoolYear,
+      level: level
+    });
+
+  if (error) {
+    institutionStudentsMessage =
+      error.message || "Não foi possível cadastrar o estudante.";
+
+    render();
+    return;
+  }
+
+  institutionStudentFormOpen = false;
+  institutionStudentsMessage = "Estudante cadastrado com sucesso!";
+
+  await loadInstitutionStudents(true);
+
+  render();
+});
 function institutionDashboard() {
   const institutionName =
     institutionData?.display_name ||
