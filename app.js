@@ -4897,6 +4897,19 @@ if (
   render();
   return;
 }
+  // Abrir formulário de cadastro de estudante
+const addInstitutionStudentButton =
+  event.target.closest('[data-institution-student-action="add"]');
+
+if (
+  addInstitutionStudentButton &&
+  view === "instituicao" &&
+  institutionSession
+) {
+  institutionStudentFormOpen = true;
+  render();
+  return;
+}
   // Navegação geral
   const viewButton = event.target.closest("[data-view]");
 
