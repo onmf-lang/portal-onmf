@@ -3799,7 +3799,7 @@ function institutionDashboard() {
   <p class="muted">
     Acompanhe e gerencie a participação da sua instituição na olimpíada.
   </p>
-` : institutionActiveTab === "estudantes" ? `
+: institutionActiveTab === "estudantes" ? `
   <h2 class="section-title">Estudantes</h2>
   <p class="muted">
     Cadastre, consulte e gerencie os estudantes da sua instituição.
@@ -3831,20 +3831,11 @@ function institutionDashboard() {
       </div>
     `
   }
-` 
-      <div class="list">
-        ${institutionStudents.map(student => `
-          <div class="card">
-            <strong>${student.full_name}</strong>
-            <p class="muted">
-              ${student.school_year || "Ano escolar não informado"} ·
-              ${student.level || "Nível não informado"}
-            </p>
-          </div>
-        `).join("")}
-      </div>
-    `
-  }
+` : institutionActiveTab === "inscricoes" ? `
+  <h2 class="section-title">Inscrições</h2>
+  <p class="muted">
+    Acompanhe a situação das inscrições dos estudantes da sua instituição.
+  </p>
         ` : institutionActiveTab === "resultados" ? `
           <h2 class="section-title">Resultados</h2>
           <p class="muted">
