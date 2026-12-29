@@ -4025,7 +4025,7 @@ ${
   value="${editingStudent?.full_name || ""}"
   required
 >
-      >
+    
     </div>
 
     <div class="institution-student-field">
