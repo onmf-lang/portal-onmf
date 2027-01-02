@@ -5159,10 +5159,13 @@ if (
   institutionActiveTab =
     institutionTabButton.dataset.institutionTab;
 
-  if (institutionActiveTab === "estudantes") {
-    await loadInstitutionStudents();
-    return;
-  }
+if (
+  institutionActiveTab === "estudantes" ||
+  institutionActiveTab === "inscricoes"
+) {
+  await loadInstitutionStudents();
+  return;
+}
 
   render();
   return;
