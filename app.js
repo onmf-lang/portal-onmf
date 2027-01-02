@@ -1567,7 +1567,21 @@ if (adminTab === "alunos") {
   return adminParticipantsContent();
 }  
 if(adminTab==='equipe') return adminTeamContent(); `<div class="split"><div class="card"><h2 class="section-title">Equipe administrativa</h2><div class="empty">Nenhum administrador auxiliar cadastrado nesta demonstração.</div></div><div class="card"><h2 class="section-title">Níveis de permissão</h2><p><b>Administrador geral</b><br><span class="muted">Acesso total, inclusive gestão da equipe.</span></p><p><b>Administrador auxiliar</b><br><span class="muted">Permissões definidas pelo administrador geral.</span></p><button class="btn" disabled>+ Convidar administrador</button></div></div>`;
-if (adminTab === "comunicados") {
+if (adminTab === "materiais") {
+  return `
+    <div class="card">
+      <h2 class="section-title">Materiais de estudo</h2>
+      <p class="muted">
+        Publique PDFs, vídeos, links e conteúdos escritos
+        para disponibilização às instituições.
+      </p>
+      <div class="empty">
+        Nenhum material cadastrado até o momento.
+      </div>
+    </div>
+  `;
+}
+  if (adminTab === "comunicados") {
   return `
     <div class="card">
       <div class="section-head">
