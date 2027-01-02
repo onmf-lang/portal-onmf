@@ -1626,13 +1626,46 @@ if (adminTab === "materiais") {
   return `
     <div class="card">
       <h2 class="section-title">Materiais de estudo</h2>
+
       <p class="muted">
         Publique PDFs, vídeos, links e conteúdos escritos
         para disponibilização às instituições.
       </p>
-      <div class="empty">
-        Nenhum material cadastrado até o momento.
-      </div>
+
+      ${
+        adminStudyMaterialsLoading
+          ? `<div class="empty">Carregando materiais...</div>`
+          : adminStudyMaterialsMessage
+            ? `<div class="empty">${escapeHtml(adminStudyMaterialsMessage)}</div>`
+            : adminStudyMaterials.length === 0
+              ? `<div class="empty">Nenhum material cadastrado até o momento.</div>`
+              : `
+                <div class="list">
+                  ${adminStudyMaterials.map(material => `
+                    <div class="list-item">
+                      <strong>${escapeHtml(material.title)}</strong>
+
+                      <p class="muted">
+                        ${escapeHtml(material.description || "Sem descrição.")}
+                      </p>
+
+                      <small>
+                        Tipo: ${
+                          ({
+                            pdf: "PDF",
+                            video: "Vídeo",
+                            link: "Link",
+                            text: "Texto"
+                          })[material.material_type] || material.material_type
+                        }
+                        |
+                        ${material.is_published ? "Publicado" : "Não publicado"}
+                      </small>
+                    </div>
+                  `).join("")}
+                </div>
+              `
+      }
     </div>
   `;
 }
