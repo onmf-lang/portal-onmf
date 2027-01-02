@@ -4509,11 +4509,60 @@ ${
       </p>
     </div>
   </div>
-        ` : institutionActiveTab === "prova" ? `
+     ` : institutionActiveTab === "prova" ? `
   <h2 class="section-title">Materiais de estudo</h2>
   <p class="muted">
     Acesse materiais educacionais disponibilizados pelo Instituto de Olimpíadas EmFoco, incluindo PDFs, vídeos, links e conteúdos de apoio.
   </p>
+
+  ${
+    institutionStudyMaterialsLoading
+      ? `<div class="empty">Carregando materiais...</div>`
+      : institutionStudyMaterialsMessage
+        ? `<div class="empty">${escapeHtml(institutionStudyMaterialsMessage)}</div>`
+        : institutionStudyMaterials.length === 0
+          ? `<div class="empty">Nenhum material foi publicado até o momento.</div>`
+          : `
+            <div class="list">
+              ${institutionStudyMaterials.map(material => `
+                <div class="list-item">
+                  <strong>${escapeHtml(material.title)}</strong>
+
+                  ${
+                    material.description
+                      ? `<p class="muted">${escapeHtml(material.description)}</p>`
+                      : ""
+                  }
+
+                  ${
+                    material.material_type === "text"
+                      ? `
+                        <div class="study-material-text">
+                          ${escapeHtml(material.content_text || "").replace(/\n/g, "<br>")}
+                        </div>
+                      `
+                      : `
+                        <a
+                          class="btn btn-primary"
+                          href="${escapeHtml(material.content_url || "")}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          ${
+                            material.material_type === "pdf"
+                              ? "Abrir PDF"
+                              : material.material_type === "video"
+                                ? "Assistir vídeo"
+                                : "Acessar material"
+                          }
+                        </a>
+                      `
+                  }
+                </div>
+              `).join("")}
+            </div>
+          `
+  }
         ` : `
           <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
           <p class="muted">Selecione uma área do painel.</p>
