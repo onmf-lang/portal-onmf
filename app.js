@@ -5355,11 +5355,12 @@ if (event.target.id === "admin-institution-form") {
   const formData = new FormData(form);
 
   const institutionData = {
-    legal_name: formData.get("legal_name").trim(),
-    display_name: formData.get("display_name").trim() || null,
-    contact_email: formData.get("contact_email").trim(),
-    status: formData.get("status")
-  };
+  legal_name: formData.get("legal_name").trim(),
+  display_name: formData.get("display_name").trim() || null,
+  inep: formData.get("inep").trim() || null,
+  contact_email: formData.get("contact_email").trim(),
+  status: formData.get("status")
+};
 
   button.disabled = true;
   message.textContent = "Salvando instituição...";
