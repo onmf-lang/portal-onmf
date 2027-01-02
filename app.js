@@ -877,14 +877,14 @@ async function loadAdminInstitutions(force = false) {
   const { data, error } = await supabaseClient
     .from("institutions")
     .select(`
-      id,
-      legal_name,
-      display_name,
-      cnpj,
-      contact_email,
-      status,
-      created_at
-    `)
+  id,
+  legal_name,
+  display_name,
+  inep,
+  contact_email,
+  status,
+  created_at
+`)
     .order("created_at", { ascending: false });
 
   adminInstitutionsLoading = false;
