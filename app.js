@@ -4110,6 +4110,48 @@ institutionStudentsMessage = wasEditing
 
   render();
 });
+async function loadInstitutionStudyMaterials(force = false) {
+  if (!institutionSession) return;
+
+  if (institutionStudyMaterialsLoading) return;
+
+  if (institutionStudyMaterialsLoaded && !force) return;
+
+  institutionStudyMaterialsLoading = true;
+  institutionStudyMaterialsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("study_materials")
+    .select(`
+      id,
+      title,
+      description,
+      material_type,
+      content_url,
+      content_text,
+      created_at
+    `)
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  institutionStudyMaterialsLoading = false;
+
+  if (error) {
+    institutionStudyMaterialsMessage =
+      error.message || "Não foi possível carregar os materiais.";
+
+    institutionStudyMaterialsLoaded = false;
+    render();
+    return;
+  }
+
+  institutionStudyMaterials = data || [];
+  institutionStudyMaterialsLoaded = true;
+
+  render();
+}
 function institutionDashboard() {
   const institutionName =
     institutionData?.display_name ||
