@@ -1321,7 +1321,8 @@ if (adminTab === "escolas") {
             <div class="table-wrap">
               <table class="table">
                 <tr>
-                  <th>Instituição</th>
+               <th>Instituição</th>
+<th>Código INEP</th>
 <th>E-mail do professor responsável</th>
 <th>Status</th>
 <th>Ação</th>
