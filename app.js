@@ -4190,8 +4190,8 @@ ${
     </div>
 
     <div style="margin-top:16px;">
-      <strong>CNPJ</strong>
-      <p class="muted">${institutionData?.cnpj || "Não informado"}</p>
+   <strong>Código INEP</strong>
+<p class="muted">${institutionData?.inep || "Não informado"}</p>
     </div>
 
     <div style="margin-top:16px;">
