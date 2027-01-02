@@ -1453,14 +1453,16 @@ function adminStudyMaterialForm(material = null) {
         </label>
 
         <label class="field">
-          <span>Tipo de material *</span>
-          <select name="material_type" required>
-            <option value="pdf" ${material?.material_type === "pdf" ? "selected" : ""}>PDF</option>
-            <option value="video" ${material?.material_type === "video" ? "selected" : ""}>Vídeo</option>
-            <option value="link" ${material?.material_type === "link" ? "selected" : ""}>Link externo</option>
-            <option value="text" ${material?.material_type === "text" ? "selected" : ""}>Texto escrito</option>
-          </select>
-        </label>
+  <span>Tipo de material *</span>
+  <select name="material_type" id="studyMaterialType" required>
+    <option value="pdf" ${material?.material_type === "pdf" ? "selected" : ""}>PDF</option>
+    <option value="video" ${material?.material_type === "video" ? "selected" : ""}>Vídeo</option>
+    <option value="link" ${material?.material_type === "link" ? "selected" : ""}>Link externo</option>
+    <option value="text" ${material?.material_type === "text" ? "selected" : ""}>Texto escrito</option>
+  </select>
+</label>
+
+<div id="study-material-content-field"></div>
 
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">
