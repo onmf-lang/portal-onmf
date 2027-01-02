@@ -5597,6 +5597,11 @@ if (
   return;
 }
 
+if (institutionActiveTab === "prova") {
+  await loadInstitutionStudyMaterials();
+  return;
+}
+
   render();
   return;
 }
