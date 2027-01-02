@@ -4119,10 +4119,37 @@ ${
             `
           }
         ` : institutionActiveTab === "inscricoes" ? `
-          <h2 class="section-title">Inscrições</h2>
-          <p class="muted">
-            Acompanhe a situação das inscrições dos estudantes da sua instituição.
-          </p>
+  <h2 class="section-title">Inscrições</h2>
+  <p class="muted">
+    Acompanhe a situação das inscrições dos estudantes da sua instituição.
+  </p>
+
+  <div class="students-list">
+    ${
+      institutionStudents.length
+        ? institutionStudents.map(student => `
+            <div class="card" style="margin-top: 12px;">
+              <strong>${student.full_name}</strong>
+              <p class="muted">
+                ${student.level || "Nível não informado"} ·
+                ${student.school_year || "Ano escolar não informado"}
+              </p>
+              <span class="status">
+                ${
+                  student.registration_status === "submitted"
+                    ? "Inscrição enviada"
+                    : student.registration_status === "validated"
+                    ? "Inscrição validada"
+                    : student.registration_status === "cancelled"
+                    ? "Inscrição cancelada"
+                    : "Rascunho"
+                }
+              </span>
+            </div>
+          `).join("")
+        : `<p class="muted">Nenhuma inscrição encontrada.</p>`
+    }
+  </div>
         ` : institutionActiveTab === "resultados" ? `
           <h2 class="section-title">Resultados</h2>
           <p class="muted">
