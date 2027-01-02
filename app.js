@@ -1692,6 +1692,15 @@ if (adminTab === "materiais") {
 >
   + Adicionar material
 </button>
+${
+  adminStudyMaterialFormOpen
+    ? adminStudyMaterialForm(
+        adminStudyMaterials.find(
+          item => item.id === adminStudyMaterialEditingId
+        ) || null
+      )
+    : ""
+}
       ${
         adminStudyMaterialsLoading
           ? `<div class="empty">Carregando materiais...</div>`
