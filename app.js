@@ -5609,7 +5609,131 @@ document.addEventListener("change", event => {
   });
 });
 document.addEventListener("submit", async event => {
+// Salvar materiais de estudo
+if (event.target.id === "admin-study-material-form") {
+  event.preventDefault();
 
+  if (adminProfile?.account_type !== "admin_general") return;
+
+  const form = event.target;
+  const formData = new FormData(form);
+  const saveButton = form.querySelector('button[type="submit"]');
+
+  saveButton.disabled = true;
+  saveButton.textContent = "Salvando...";
+
+  try {
+    const materialType = formData.get("material_type");
+    const existingMaterial = adminStudyMaterials.find(
+      item => item.id === adminStudyMaterialEditingId
+    );
+
+    let contentUrl = existingMaterial?.content_url || null;
+    let contentText = null;
+
+    if (materialType === "pdf") {
+      const file = formData.get("content_file");
+
+      if (file && file.size > 0) {
+        if (file.type !== "application/pdf") {
+          throw new Error("Selecione um arquivo PDF válido.");
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+          throw new Error("O arquivo PDF deve ter no máximo 20 MB.");
+        }
+
+        const safeName = file.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          "_"
+        );
+
+        const filePath = `${Date.now()}-${safeName}`;
+
+        const { error: uploadError } = await supabaseClient
+          .storage
+          .from("study-materials")
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = supabaseClient
+          .storage
+          .from("study-materials")
+          .getPublicUrl(filePath);
+
+        contentUrl = publicData.publicUrl;
+      }
+
+      if (!contentUrl) {
+        throw new Error("Selecione um arquivo PDF.");
+      }
+    }
+
+    if (materialType === "video" || materialType === "link") {
+      contentUrl = formData.get("content_url").trim();
+
+      if (!contentUrl) {
+        throw new Error("Informe o endereço do material.");
+      }
+
+      const parsedUrl = new URL(contentUrl);
+
+      if (!["https:", "http:"].includes(parsedUrl.protocol)) {
+        throw new Error("Informe um endereço válido.");
+      }
+    }
+
+    if (materialType === "text") {
+      contentText = formData.get("content_text").trim();
+
+      if (!contentText) {
+        throw new Error("Digite o conteúdo do material.");
+      }
+    }
+
+    const materialData = {
+      title: formData.get("title").trim(),
+      description: formData.get("description").trim() || null,
+      material_type: materialType,
+      content_url: contentUrl,
+      content_text: contentText,
+      is_published: formData.get("is_published") === "true"
+    };
+
+    let result;
+
+    if (adminStudyMaterialEditingId) {
+      result = await supabaseClient
+        .from("study_materials")
+        .update(materialData)
+        .eq("id", adminStudyMaterialEditingId);
+    } else {
+      result = await supabaseClient
+        .from("study_materials")
+        .insert(materialData);
+    }
+
+    if (result.error) throw result.error;
+
+    adminStudyMaterialFormOpen = false;
+    adminStudyMaterialEditingId = null;
+    adminStudyMaterialsMessage = "";
+
+    await loadAdminStudyMaterials(true);
+
+    alert("Material salvo com sucesso!");
+    return;
+
+  } catch (error) {
+    console.error("Erro ao salvar material:", error);
+
+    alert(error.message || "Não foi possível salvar o material.");
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Salvar material";
+  }
+}
   // Cadastro e edição de instituições
   
 if (event.target.id === "admin-institution-form") {
