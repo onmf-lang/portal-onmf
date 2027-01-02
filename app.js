@@ -4126,8 +4126,14 @@ ${
 
   <div class="students-list">
     ${
-      institutionStudents.length
-        ? institutionStudents.map(student => `
+      institutionStudents.filter(student =>
+  ["submitted", "validated"].includes(student.registration_status)
+).length
+  ? institutionStudents
+      .filter(student =>
+        ["submitted", "validated"].includes(student.registration_status)
+      )
+      .map(student => `
             <div class="card" style="margin-top: 12px;">
               <strong>${student.full_name}</strong>
               <p class="muted">
