@@ -5584,7 +5584,20 @@ if (
   render();
 }
 });
+// Atualizar campo conforme o tipo de material
+document.addEventListener("change", event => {
+  if (event.target.id !== "studyMaterialType") return;
 
+  const contentField = document.getElementById(
+    "study-material-content-field"
+  );
+
+  if (!contentField) return;
+
+  contentField.innerHTML = adminStudyMaterialContentField({
+    material_type: event.target.value
+  });
+});
 document.addEventListener("submit", async event => {
 
   // Cadastro e edição de instituições
