@@ -539,7 +539,7 @@ return `
           ["alunos", "Participantes"],
           ["equipe", "Administradores"],
            ["gestao", "Gestão acadêmica"],
-          ["comunicados", "Comunicados"]
+          ["comunicados", "Comunicados"],
           ["materiais", "Materiais de estudo"]
         ]
         .map(([key, title]) => `
