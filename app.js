@@ -3871,7 +3871,7 @@ function institutionDashboard() {
     { id: "inscricoes", icon: "▤", label: "Inscrições" },
     { id: "resultados", icon: "🏆", label: "Resultados" },
     { id: "instituicao", icon: "▣", label: "Minha instituição" },
-    { id: "prova", icon: "✎", label: "Prova" }
+    { id: "prova", icon: "▤", label: "Materiais de estudo" }
   ];
 
   return `
