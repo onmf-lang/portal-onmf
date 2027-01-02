@@ -3801,11 +3801,12 @@ if (institutionEditingStudentId) {
     .update({
       full_name: fullName,
       school_year: schoolYear,
-      level: level
-      })
-    registration_status: "submitted"
+      level: level,
+      registration_status: "submitted"
+    })
     .eq("id", institutionEditingStudentId)
     .eq("institution_id", institutionData.id);
+
 } else {
   query = supabaseClient
     .from("institution_students")
@@ -3813,9 +3814,9 @@ if (institutionEditingStudentId) {
       institution_id: institutionData.id,
       full_name: fullName,
       school_year: schoolYear,
-      level: level
-          });
-  registration_status: "submitted"
+      level: level,
+      registration_status: "submitted"
+    });
 }
 
 const { error } = await query;
