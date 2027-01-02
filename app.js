@@ -460,7 +460,15 @@ if (
   !adminAnnouncementsLoaded &&
   !adminAnnouncementsLoading
 ) {
-  queueMicrotask(() => loadAdminAnnouncements());
+  queueMicrotask(() => {
+    if (adminTab === "comunicados") {
+      loadAdminAnnouncements();
+    }
+
+    if (adminTab === "materiais") {
+      loadAdminStudyMaterials();
+    }
+  });
 }
 return `
     <div class="page-head">
