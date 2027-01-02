@@ -4161,11 +4161,42 @@ ${
           <p class="muted">
             Consulte pontuações, classificações e informações sobre premiações.
           </p>
-        ` : institutionActiveTab === "instituicao" ? `
-          <h2 class="section-title">Minha instituição</h2>
-          <p class="muted">
-            Consulte os dados da instituição, do professor responsável e dos representantes autorizados.
-          </p>
+       ` : institutionActiveTab === "instituicao" ? `
+  <h2 class="section-title">Minha instituição</h2>
+  <p class="muted">
+    Consulte os dados cadastrais da sua instituição.
+  </p>
+
+  <div class="card" style="margin-top:16px;">
+    <p class="eyebrow">DADOS CADASTRAIS</p>
+
+    <div style="margin-top:16px;">
+      <strong>Nome oficial</strong>
+      <p class="muted">${institutionData?.legal_name || "Não informado"}</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <strong>Nome de exibição</strong>
+      <p class="muted">${institutionData?.display_name || "Não informado"}</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <strong>CNPJ</strong>
+      <p class="muted">${institutionData?.cnpj || "Não informado"}</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <strong>E-mail de contato</strong>
+      <p class="muted">${institutionData?.contact_email || "Não informado"}</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <strong>Situação cadastral</strong>
+      <p class="muted">
+        ${institutionData?.status === "active" ? "Ativa" : institutionData?.status || "Não informada"}
+      </p>
+    </div>
+  </div>
         ` : institutionActiveTab === "prova" ? `
           <h2 class="section-title">Prova</h2>
           <p class="muted">
