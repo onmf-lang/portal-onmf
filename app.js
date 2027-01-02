@@ -4989,7 +4989,31 @@ if (
     return;
   }
 }
+// Ações dos materiais de estudo
+const studyMaterialAction = event.target.closest("[data-action]");
 
+if (
+  studyMaterialAction &&
+  view === "administracao" &&
+  adminTab === "materiais" &&
+  adminProfile?.account_type === "admin_general"
+) {
+  const action = studyMaterialAction.dataset.action;
+
+  if (action === "new-study-material") {
+    adminStudyMaterialEditingId = null;
+    adminStudyMaterialFormOpen = true;
+    render();
+    return;
+  }
+
+  if (action === "cancel-study-material") {
+    adminStudyMaterialFormOpen = false;
+    adminStudyMaterialEditingId = null;
+    render();
+    return;
+  }
+}
   // Encerrar sessão administrativa
   const adminLogout = event.target.closest("#admin-logout");
 
