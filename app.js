@@ -1171,6 +1171,46 @@ async function loadAdminAnnouncements(force = false) {
 
   render();
 }
+async function loadAdminStudyMaterials(force = false) {
+  if (adminProfile?.account_type !== "admin_general") return;
+  if (adminStudyMaterialsLoading) return;
+  if (adminStudyMaterialsLoaded && !force) return;
+
+  adminStudyMaterialsLoading = true;
+  adminStudyMaterialsMessage = "";
+
+  render();
+
+  const { data, error } = await supabaseClient
+    .from("study_materials")
+    .select(`
+      id,
+      title,
+      description,
+      material_type,
+      content_url,
+      content_text,
+      is_published,
+      created_at
+    `)
+    .order("created_at", { ascending: false });
+
+  adminStudyMaterialsLoading = false;
+
+  if (error) {
+    adminStudyMaterialsMessage =
+      error.message || "Não foi possível carregar os materiais.";
+
+    adminStudyMaterialsLoaded = false;
+    render();
+    return;
+  }
+
+  adminStudyMaterials = data || [];
+  adminStudyMaterialsLoaded = true;
+
+  render();
+}
 async function loadAdminExams(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
   if (adminExamsLoading) return;
