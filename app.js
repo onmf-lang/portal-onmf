@@ -3802,8 +3802,8 @@ if (institutionEditingStudentId) {
       full_name: fullName,
       school_year: schoolYear,
       level: level
-      registration_status: "submitted"
-    })
+      })
+    registration_status: "submitted"
     .eq("id", institutionEditingStudentId)
     .eq("institution_id", institutionData.id);
 } else {
@@ -3814,8 +3814,8 @@ if (institutionEditingStudentId) {
       full_name: fullName,
       school_year: schoolYear,
       level: level
-      registration_status: "submitted"
-    });
+          });
+  registration_status: "submitted"
 }
 
 const { error } = await query;
