@@ -3802,6 +3802,7 @@ if (institutionEditingStudentId) {
       full_name: fullName,
       school_year: schoolYear,
       level: level
+      registration_status: "submitted"
     })
     .eq("id", institutionEditingStudentId)
     .eq("institution_id", institutionData.id);
@@ -3813,6 +3814,7 @@ if (institutionEditingStudentId) {
       full_name: fullName,
       school_year: schoolYear,
       level: level
+      registration_status: "submitted"
     });
 }
 
