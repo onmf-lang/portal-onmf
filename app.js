@@ -5095,6 +5095,63 @@ if (
     render();
     return;
   }
+  if (action === "edit-study-material") {
+  const materialId = studyMaterialAction.dataset.materialId;
+
+  const material = adminStudyMaterials.find(
+    item => item.id === materialId
+  );
+
+  if (!material) {
+    alert("Material não encontrado.");
+    return;
+  }
+
+  adminStudyMaterialEditingId = materialId;
+  adminStudyMaterialFormOpen = true;
+
+  render();
+  return;
+}if (action === "delete-study-material") {
+  const materialId = studyMaterialAction.dataset.materialId;
+
+  const material = adminStudyMaterials.find(
+    item => item.id === materialId
+  );
+
+  if (!material) {
+    alert("Material não encontrado.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Tem certeza de que deseja excluir "${material.title}"? Esta ação não poderá ser desfeita.`
+  );
+
+  if (!confirmed) return;
+
+  studyMaterialAction.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("study_materials")
+    .delete()
+    .eq("id", materialId);
+
+  if (error) {
+    alert("Não foi possível excluir o material: " + error.message);
+    studyMaterialAction.disabled = false;
+    return;
+  }
+
+  adminStudyMaterialsMessage = "";
+  adminStudyMaterialFormOpen = false;
+  adminStudyMaterialEditingId = null;
+
+  await loadAdminStudyMaterials(true);
+
+  alert("Material excluído com sucesso!");
+  return;
+}
 }
   // Encerrar sessão administrativa
   const adminLogout = event.target.closest("#admin-logout");
