@@ -18,6 +18,11 @@ let institutionActiveTab = "inicio";
 let institutionStudents = [];
 let institutionStudentsLoaded = false;
 let institutionStudentsLoading = false;
+// Materiais de estudo da instituição
+let institutionStudyMaterials = [];
+let institutionStudyMaterialsLoaded = false;
+let institutionStudyMaterialsLoading = false;
+let institutionStudyMaterialsMessage = "";
 let institutionStudentsMessage = "";
 
 let institutionStudentFormOpen = false;
