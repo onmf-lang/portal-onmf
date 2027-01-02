@@ -1038,7 +1038,7 @@ function adminInstitutionForm() {
           >
         </label>
 
-        <label class="field">
+<label class="field">
   <span>E-mail do professor responsável *</span>
   <input
     name="contact_email"
@@ -1050,26 +1050,35 @@ function adminInstitutionForm() {
   >
 </label>
 
-       
+<label class="field">
+  <span>Código INEP</span>
+  <input
+    name="inep"
+    type="text"
+    maxlength="20"
+    value="${escapeHtml(institution?.inep || "")}"
+    placeholder="Informe o código INEP da instituição"
+  >
+</label>
 
-        <label class="field">
-          <span>Situação</span>
-          <select name="status">
-            <option value="pending" ${!institution || institution.status === "pending" ? "selected" : ""}>Pendente</option>
-            <option value="active" ${institution?.status === "active" ? "selected" : ""}>Ativa</option>
-            <option value="suspended" ${institution?.status === "suspended" ? "selected" : ""}>Suspensa</option>
-            <option value="closed" ${institution?.status === "closed" ? "selected" : ""}>Encerrada</option>
-          </select>
-        </label>
+<label class="field">
+  <span>Situação</span>
+  <select name="status">
+    <option value="pending" ${!institution || institution.status === "pending" ? "selected" : ""}>Pendente</option>
+    <option value="active" ${institution?.status === "active" ? "selected" : ""}>Ativa</option>
+    <option value="suspended" ${institution?.status === "suspended" ? "selected" : ""}>Suspensa</option>
+    <option value="closed" ${institution?.status === "closed" ? "selected" : ""}>Encerrada</option>
+  </select>
+</label>
 
-        <button class="btn" type="submit">
-          ${institution ? "Salvar alterações" : "Cadastrar instituição"}
-        </button>
+<button class="btn" type="submit">
+  ${institution ? "Salvar alterações" : "Cadastrar instituição"}
+</button>
 
-        <p class="help" id="admin-institution-message" aria-live="polite"></p>
-      </form>
-    </div>
-  `;
+<p class="help" id="admin-institution-message" aria-live="polite"></p>
+</form>
+</div>
+`;
 }
 async function loadAdminProducts(force = false) {
   if (adminProfile?.account_type !== "admin_general") return;
