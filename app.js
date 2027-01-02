@@ -1465,7 +1465,17 @@ function adminStudyMaterialForm(material = null) {
 <div id="study-material-content-field">
   ${adminStudyMaterialContentField(material)}
 </div>
-
+<label class="field">
+  <span>Disponibilidade</span>
+  <select name="is_published">
+    <option value="true" ${material?.is_published !== false ? "selected" : ""}>
+      Publicado para as instituições
+    </option>
+    <option value="false" ${material?.is_published === false ? "selected" : ""}>
+      Salvar sem publicar
+    </option>
+  </select>
+</label>
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">
             Salvar material
