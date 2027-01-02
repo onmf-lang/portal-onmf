@@ -1631,7 +1631,13 @@ if (adminTab === "materiais") {
         Publique PDFs, vídeos, links e conteúdos escritos
         para disponibilização às instituições.
       </p>
-
+<button
+  class="btn btn-primary"
+  type="button"
+  data-action="new-study-material"
+>
+  + Adicionar material
+</button>
       ${
         adminStudyMaterialsLoading
           ? `<div class="empty">Carregando materiais...</div>`
