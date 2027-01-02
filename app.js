@@ -846,6 +846,13 @@ let adminAnnouncementsLoaded = false;
 let adminAnnouncementsLoading = false;
 let adminAnnouncementsMessage = "";
 let adminEditingAnnouncementId = null;
+// Gestão de materiais de estudo
+let adminStudyMaterials = [];
+let adminStudyMaterialsLoaded = false;
+let adminStudyMaterialsLoading = false;
+let adminStudyMaterialsMessage = "";
+let adminStudyMaterialFormOpen = false;
+let adminStudyMaterialEditingId = null;
 // Gestão de simulados
 let adminExams = [];
 let adminExamsLoading = false;
