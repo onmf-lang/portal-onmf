@@ -1330,7 +1330,8 @@ if (adminTab === "escolas") {
 
                 ${adminInstitutions.map(institution => `
                   <tr>
-                    <td>${escapeHtml(institution.display_name || institution.legal_name)}</td>
+                   <td>${escapeHtml(institution.display_name || institution.legal_name)}</td>
+<td>${escapeHtml(institution.inep || "Não informado")}</td>
 <td>${escapeHtml(institution.contact_email || "Não informado")}</td>
 <td>${escapeHtml(institution.status)}</td>
                     <td>
