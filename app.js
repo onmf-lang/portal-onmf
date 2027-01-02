@@ -4209,10 +4209,10 @@ ${
     </div>
   </div>
         ` : institutionActiveTab === "prova" ? `
-          <h2 class="section-title">Prova</h2>
-          <p class="muted">
-            Acesse futuramente os materiais oficiais e as orientações para aplicação da prova.
-          </p>
+  <h2 class="section-title">Materiais de estudo</h2>
+  <p class="muted">
+    Acesse materiais educacionais disponibilizados pelo Instituto de Olimpíadas EmFoco, incluindo PDFs, vídeos, links e conteúdos de apoio.
+  </p>
         ` : `
           <h2 class="section-title">Bem-vindo ao Portal ONMF 2027!</h2>
           <p class="muted">Selecione uma área do painel.</p>
