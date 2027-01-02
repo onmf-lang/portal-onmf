@@ -533,15 +533,35 @@ return `
 
     <nav class="menu">
       ${
-        [
-          ["visao", "Visão geral"],
-          ["escolas", "Instituições"],
-          ["alunos", "Participantes"],
-          ["equipe", "Administradores"],
-           ["gestao", "Gestão acadêmica"],
-          ["comunicados", "Comunicados"],
-          ["materiais", "Materiais de estudo"]
-        ]
+        <nav class="menu">
+  <button class="${adminTab === "visao" ? "active" : ""}" data-tab="visao">
+    Visão geral
+  </button>
+
+  <button class="${adminTab === "escolas" ? "active" : ""}" data-tab="escolas">
+    Instituições
+  </button>
+
+  <button class="${adminTab === "alunos" ? "active" : ""}" data-tab="alunos">
+    Participantes
+  </button>
+
+  <button class="${adminTab === "equipe" ? "active" : ""}" data-tab="equipe">
+    Administradores
+  </button>
+
+  <button class="${adminTab === "gestao" ? "active" : ""}" data-tab="gestao">
+    Gestão acadêmica
+  </button>
+
+  <button class="${adminTab === "comunicados" ? "active" : ""}" data-tab="comunicados">
+    Comunicados
+  </button>
+
+  <button class="${adminTab === "materiais" ? "active" : ""}" data-tab="materiais">
+    Materiais de estudo
+  </button>
+</nav>
         .map(([key, title]) => `
           <button
             class="${adminTab === key ? "active" : ""}"
