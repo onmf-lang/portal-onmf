@@ -168,7 +168,7 @@ async function loadInstitutionIdentity(session) {
 
   const { data: institution, error: institutionError } = await supabaseClient
     .from("institutions")
-    .select("id, legal_name, display_name, cnpj, contact_email, status")
+    .select("id, legal_name, display_name, inep, contact_email, status")
     .eq("id", membership.institution_id)
     .maybeSingle();
 
