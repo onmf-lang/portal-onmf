@@ -1462,7 +1462,9 @@ function adminStudyMaterialForm(material = null) {
   </select>
 </label>
 
-<div id="study-material-content-field"></div>
+<div id="study-material-content-field">
+  ${adminStudyMaterialContentField(material)}
+</div>
 
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">
