@@ -527,6 +527,7 @@ return `
           ["equipe", "Administradores"],
            ["gestao", "Gestão acadêmica"],
           ["comunicados", "Comunicados"]
+          ["materiais", "Materiais de estudo"]
         ]
         .map(([key, title]) => `
           <button
