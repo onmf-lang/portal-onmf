@@ -1733,17 +1733,37 @@ ${
                       </p>
 
                       <small>
-                        Tipo: ${
-                          ({
-                            pdf: "PDF",
-                            video: "Vídeo",
-                            link: "Link",
-                            text: "Texto"
-                          })[material.material_type] || material.material_type
-                        }
-                        |
-                        ${material.is_published ? "Publicado" : "Não publicado"}
-                      </small>
+  Tipo: ${
+    ({
+      pdf: "PDF",
+      video: "Vídeo",
+      link: "Link",
+      text: "Texto"
+    })[material.material_type] || material.material_type
+  }
+  |
+  ${material.is_published ? "Publicado" : "Não publicado"}
+</small>
+
+<div class="form-actions">
+  <button
+    class="btn btn-secondary"
+    type="button"
+    data-action="edit-study-material"
+    data-material-id="${material.id}"
+  >
+    Editar
+  </button>
+
+  <button
+    class="btn btn-secondary"
+    type="button"
+    data-action="delete-study-material"
+    data-material-id="${material.id}"
+  >
+    Excluir
+  </button>
+</div>
                     </div>
                   `).join("")}
                 </div>
