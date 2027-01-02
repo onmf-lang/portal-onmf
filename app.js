@@ -1423,7 +1423,61 @@ if (adminTab === "escolas") {
     </div>
   `;
 }
+function adminStudyMaterialForm(material = null) {
+  return `
+    <div class="card">
+      <h3 class="section-title">
+        ${material ? "Editar material" : "Novo material"}
+      </h3>
 
+      <form id="admin-study-material-form">
+        <label class="field">
+          <span>Título do material *</span>
+          <input
+            name="title"
+            type="text"
+            required
+            maxlength="200"
+            value="${escapeHtml(material?.title || "")}"
+            placeholder="Ex.: Introdução à Matemática"
+          >
+        </label>
+
+        <label class="field">
+          <span>Descrição</span>
+          <textarea
+            name="description"
+            rows="3"
+            placeholder="Descreva brevemente o conteúdo"
+          >${escapeHtml(material?.description || "")}</textarea>
+        </label>
+
+        <label class="field">
+          <span>Tipo de material *</span>
+          <select name="material_type" required>
+            <option value="pdf" ${material?.material_type === "pdf" ? "selected" : ""}>PDF</option>
+            <option value="video" ${material?.material_type === "video" ? "selected" : ""}>Vídeo</option>
+            <option value="link" ${material?.material_type === "link" ? "selected" : ""}>Link externo</option>
+            <option value="text" ${material?.material_type === "text" ? "selected" : ""}>Texto escrito</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">
+            Salvar material
+          </button>
+          <button
+            class="btn btn-secondary"
+            type="button"
+            data-action="cancel-study-material"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  `;
+}
 if (adminTab === "gestao") {
 
 if (adminAcademicSection === "simulados") {
