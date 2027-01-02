@@ -1920,7 +1920,55 @@ return `<div class="grid" style="grid-template-columns:repeat(2,1fr)"><div class
     Gerenciar produtos
   </button>
 </div></div>`}
+function adminStudyMaterialContentField(material = null) {
+  const type = material?.material_type || "pdf";
 
+  if (type === "pdf") {
+    return `
+      <label class="field">
+        <span>Arquivo PDF *</span>
+        <input
+          type="file"
+          name="content_file"
+          accept="application/pdf,.pdf"
+          ${material?.content_url ? "" : "required"}
+        >
+        ${
+          material?.content_url
+            ? `<small>Já existe um PDF cadastrado. Selecione outro somente se quiser substituí-lo.</small>`
+            : ""
+        }
+      </label>
+    `;
+  }
+
+  if (type === "video" || type === "link") {
+    return `
+      <label class="field">
+        <span>${type === "video" ? "Link do vídeo no YouTube *" : "Endereço do link *"}</span>
+        <input
+          type="url"
+          name="content_url"
+          required
+          value="${escapeHtml(material?.content_url || "")}"
+          placeholder="${type === "video" ? "https://www.youtube.com/watch?v=..." : "https://..."}"
+        >
+      </label>
+    `;
+  }
+
+  return `
+    <label class="field">
+      <span>Conteúdo escrito *</span>
+      <textarea
+        name="content_text"
+        rows="8"
+        required
+        placeholder="Digite o conteúdo do material..."
+      >${escapeHtml(material?.content_text || "")}</textarea>
+    </label>
+  `;
+}
 
 function school() {
   queueMicrotask(() => {
